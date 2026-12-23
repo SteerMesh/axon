@@ -293,10 +293,11 @@ Binary resolution order for the passthrough:
 
 **Installing via `mesh mates install axon`:** the command tries a
 signed-manifest host first, then falls back to downloading a GitHub release
-of this repo via the `gh` CLI. `SteerMesh/axon` has published releases
-since `v0.1.0` (2026-11-10), which include the `mesh-axon-<os>-<arch>`
-binaries and per-asset `.sha256` sidecars that fallback downloads, for
-darwin and linux on amd64 and arm64. Whether the manifest host has a build
+of this repo via the `gh` CLI. Use the latest `SteerMesh/axon` release:
+releases include the `mesh-axon-<os>-<arch>` binaries and per-asset
+`.sha256` sidecars that fallback downloads, for darwin and linux on amd64
+and arm64, and releases built from the CI toolchain change onward use the
+patched Go toolchain pinned in `go.mod`. Whether the manifest host has a build
 available is outside what this repo can confirm. Alternatively, install
 `mesh-axon` by one of:
 

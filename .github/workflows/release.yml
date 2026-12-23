@@ -22,8 +22,11 @@ jobs:
           cache: true
 
       # Release binaries must be built with the exact toolchain pinned by
-      # go.mod's `toolchain` directive (setup-go v6 installs that version
-      # from go-version-file; v5 only read the `go` directive).
+      # go.mod's `toolchain` directive. Under setup-go v5 that toolchain was
+      # only reached through GOTOOLCHAIN=auto switching away from the
+      # installed `go` directive version; v6 installs the toolchain version
+      # itself and exports GOTOOLCHAIN=local. This step makes sure a
+      # mismatch fails the release instead of being silently corrected.
       - name: Verify Go toolchain matches go.mod
         run: |
           want="$(awk '/^toolchain /{print $2}' go.mod)"
