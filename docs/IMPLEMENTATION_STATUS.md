@@ -67,11 +67,12 @@ protocol validation, but it is not yet a production release.
   `mesh-axon` is not built for windows: `internal/target`'s PTY adapters
   (`command_unix.go`, `shell.go`) are unix-only (`//go:build unix`), so
   `cmd/mesh-axon` does not currently compile for `GOOS=windows` --
-  unrelated to release tooling, and not addressed here. **No release has
-  been tagged yet**: this only lands the automation itself. Cutting the
-  first `v*` tag is a separate, explicit next step (see
-  `docs/GETTING_STARTED.md`'s note on the `mesh mates install axon`
-  fallback having nothing to find until that happens).
+  unrelated to release tooling, and not addressed here. Releases are
+  published with the full asset set: `mesh-axon` for darwin/linux (amd64,
+  arm64), `axon-relay` for darwin/linux (amd64, arm64) and windows/amd64,
+  and a `<asset>.sha256` sidecar for every binary. Use the latest release.
+  Releases built from the CI toolchain change onward are built with the
+  patched Go toolchain pinned by `go.mod`'s `toolchain` directive.
 
 ## Required upgrade action
 

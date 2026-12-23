@@ -25,7 +25,7 @@
 #
 # See deploy/axon-relay/README.md for running the resulting image.
 
-FROM golang:1.27.3 AS builder
+FROM golang:1.27.5 AS builder
 
 WORKDIR /src
 
