@@ -124,4 +124,3 @@ func TestInstallEmbedsRelayURLWhenSet(t *testing.T) {
 		}
 	})
 }
-

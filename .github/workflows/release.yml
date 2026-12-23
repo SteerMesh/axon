@@ -16,10 +16,20 @@ jobs:
         with:
           fetch-depth: 0
 
-      - uses: actions/setup-go@v5
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6.5.0
         with:
           go-version-file: go.mod
           cache: true
+
+      # Release binaries must be built with the exact toolchain pinned by
+      # go.mod's `toolchain` directive (setup-go v6 installs that version
+      # from go-version-file; v5 only read the `go` directive).
+      - name: Verify Go toolchain matches go.mod
+        run: |
+          want="$(awk '/^toolchain /{print $2}' go.mod)"
+          got="$(go env GOVERSION)"
+          echo "go.mod toolchain: ${want}; active: ${got}"
+          test -n "$want" && test "$got" = "$want"
 
       - name: Run GoReleaser
         id: goreleaser
