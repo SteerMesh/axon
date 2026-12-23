@@ -220,8 +220,8 @@ Per the architecture review for this packaging work:
   artifacts (Dockerfile, Compose file, systemd unit); it doesn't include an
   automated build/push workflow. An automated image build/publish step on
   tag or merge would be a reasonable follow-up once there's an actual
-  release process for this repo (see `docs/GETTING_STARTED.md`'s note that
-  `SteerMesh/axon` has no tagged release yet).
+  image publishing need for this repo (binary releases are published by
+  `.github/workflows/release.yml` on `v*` tags, starting with `v0.1.0`).
 - **No alerting rules or dashboards.** Explicitly deferred in the original
   design note for this work — meaningful alert thresholds need real
   production traffic patterns first, which don't exist yet. `/metrics`

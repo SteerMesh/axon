@@ -291,13 +291,14 @@ Binary resolution order for the passthrough:
 3. `~/.mesh/bin/mesh-axon`.
 4. `~/.local/bin/mesh-axon`.
 
-**Current limitation:** `mesh mates install axon` exists as a command, but
-don't expect it to work yet. It tries a signed-manifest host first, then
-falls back to downloading a GitHub release of this repo via the `gh` CLI —
-and as of this writing, `SteerMesh/axon` has no tagged release at all, so
-that fallback has nothing to find. Whether the manifest host has a build
-available is outside what this repo can confirm. Until a release is
-tagged, install `mesh-axon` by one of:
+**Installing via `mesh mates install axon`:** the command tries a
+signed-manifest host first, then falls back to downloading a GitHub release
+of this repo via the `gh` CLI. `SteerMesh/axon` has published releases
+since `v0.1.0` (2026-11-10), which include the `mesh-axon-<os>-<arch>`
+binaries and per-asset `.sha256` sidecars that fallback downloads, for
+darwin and linux on amd64 and arm64. Whether the manifest host has a build
+available is outside what this repo can confirm. Alternatively, install
+`mesh-axon` by one of:
 
 - Building it yourself (`make build`) and setting `AXON_BIN` to the
   resulting `bin/mesh-axon` path, or
@@ -332,5 +333,5 @@ scan the new QR code.
 **`mesh axon` reports "binary not found."**
 The passthrough couldn't locate `mesh-axon` anywhere in its resolution
 order. Either set `AXON_BIN` to point at a built binary, or place the
-binary at `~/.mesh/bin/mesh-axon`. `mesh mates install axon` is not a
-reliable fix today — see the limitation noted above.
+binary at `~/.mesh/bin/mesh-axon`, or run `mesh mates install axon` (see
+the install note above).

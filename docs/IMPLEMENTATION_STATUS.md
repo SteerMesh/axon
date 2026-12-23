@@ -67,11 +67,11 @@ protocol validation, but it is not yet a production release.
   `mesh-axon` is not built for windows: `internal/target`'s PTY adapters
   (`command_unix.go`, `shell.go`) are unix-only (`//go:build unix`), so
   `cmd/mesh-axon` does not currently compile for `GOOS=windows` --
-  unrelated to release tooling, and not addressed here. **No release has
-  been tagged yet**: this only lands the automation itself. Cutting the
-  first `v*` tag is a separate, explicit next step (see
-  `docs/GETTING_STARTED.md`'s note on the `mesh mates install axon`
-  fallback having nothing to find until that happens).
+  unrelated to release tooling, and not addressed here. The first
+  release, `v0.1.0`, was tagged and published on 2026-11-10 with the full
+  asset set: `mesh-axon` for darwin/linux (amd64, arm64), `axon-relay` for
+  darwin/linux (amd64, arm64) and windows/amd64, and a `<asset>.sha256`
+  sidecar for every binary.
 
 ## Required upgrade action
 
