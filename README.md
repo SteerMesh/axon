@@ -67,5 +67,5 @@ the private security-reporting flow on GitHub rather than a public issue.
 Mesh Axon is free to use, including commercially, under the
 [SteerMesh Software License 1.0](LICENSE). Install it only from the official channels
 (steermesh.dev, the SteerMesh Homebrew tap, or mesh's built-in installers). The source code is
-not published. Versions up to v0.1.1 were released under Apache-2.0.
+not published. Version v0.1.1 was released under Apache-2.0.
 Third-party components are listed in `THIRD_PARTY_NOTICES` in each release.
