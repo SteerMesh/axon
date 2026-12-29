@@ -61,3 +61,11 @@ explicit `tmux-attach` target for an independently persistent terminal session.
 Axon is not approved for employer-managed machines unless the employer's
 security team has explicitly authorized its use. Report vulnerabilities using
 the private security-reporting flow on GitHub rather than a public issue.
+
+## License
+
+Mesh Axon is free to use, including commercially, under the
+[SteerMesh Software License 1.0](LICENSE). Install it only from the official channels
+(steermesh.dev, the SteerMesh Homebrew tap, or mesh's built-in installers). The source code is
+not published. Version v0.1.1 was released under Apache-2.0.
+Third-party components are listed in `THIRD_PARTY_NOTICES` in each release.
