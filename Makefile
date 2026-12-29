@@ -1,4 +1,13 @@
-.PHONY: build test test-race coverage vet fmt web-build web-test check
+.PHONY: build test test-race coverage vet fmt web-build web-test check release-local verify notices
+
+# Release staging directory for release-local / verify.
+DIST ?= dist
+# Raw-binary host written into manifest.json (empty: the script default,
+# https://axon.steermesh.dev/axon/latest).
+DIST_BASE_URL ?=
+# SteerMesh family minisign public key (mesh's distSigningPubKey).
+DIST_PUBKEY := RWTGgPOWtlyww8hrinMztqiibA13KE7uSqy2kakDP8XwDnBb6krNY9/c
+PUBKEY ?=
 
 VERSION := $(shell git describe --tags --always --dirty 2>/dev/null || echo dev)
 LDFLAGS := -X main.version=$(VERSION)
@@ -33,3 +42,17 @@ web-test:
 	cd web && npm test
 
 check: fmt vet test-race coverage build web-test web-build
+
+# Build an UNSIGNED release into DIST (no signing, no keys).
+# Usage: make release-local VERSION=v0.2.0 [DIST=dist]
+release-local:
+	DIST_BASE_URL="$(DIST_BASE_URL)" ./scripts/release-local.sh "$(VERSION)" "$(DIST)"
+
+# Verify SHA256SUMS, manifest and minisign signatures in DIST.
+# Usage: make verify DIST=dist [PUBKEY=path/to/minisign.pub]
+verify:
+	DIST_BASE_URL="$(DIST_BASE_URL)" ./scripts/verify-release.sh "$(DIST)" "$(DIST_PUBKEY)" "$(PUBKEY)"
+
+# Write THIRD_PARTY_NOTICES (licenses of bundled third-party Go code; gitignored).
+notices:
+	./scripts/notices.sh THIRD_PARTY_NOTICES

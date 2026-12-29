@@ -1,0 +1,14 @@
+{
+  "hosting": {
+    "target": "axon",
+    "public": "public",
+    "ignore": ["firebase.json", "**/.*"],
+    "headers": [
+      { "source": "axon/latest/**", "headers": [{ "key": "Cache-Control", "value": "no-cache" }] },
+      {
+        "source": "axon/latest/@(LICENSE|NOTICE|THIRD_PARTY_NOTICES|SHA256SUMS|SHA256SUMS.minisig|manifest.json.minisig|*.sha256)",
+        "headers": [{ "key": "Content-Type", "value": "text/plain; charset=utf-8" }]
+      }
+    ]
+  }
+}

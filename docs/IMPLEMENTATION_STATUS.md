@@ -56,14 +56,16 @@ protocol validation, but it is not yet a production release.
 - Docker and systemd deployment artifacts for `axon-relay`
   (`deploy/axon-relay/`): a distroless multi-stage Dockerfile,
   `docker-compose.yml`, and an `axon-relay.service` unit.
-- Repeatable release automation (`.goreleaser.yaml`,
-  `.github/workflows/release.yml`): pushing a `v*` tag builds `mesh-axon`
-  for darwin/linux (amd64 and arm64) and `axon-relay` for darwin/linux/windows
-  (amd64 and arm64, minus windows/arm64), then publishes them as GitHub
-  release assets, each binary paired with its own `<asset>.sha256` sidecar
-  file -- the exact contract `axonInstallFromGitHub` in
-  `github.com/SteerMesh/mesh`'s `internal/ops/axon_install.go` expects when
-  it falls back to downloading `mesh-axon` from this repo's releases.
+- Signed, tag-driven release automation (`.github/workflows/release.yml`,
+  `scripts/release-*.sh`, see `docs/RELEASE.md`): pushing a `v*` tag builds
+  `mesh-axon` for darwin/linux (amd64 and arm64) and `axon-relay` for the same
+  plus windows/amd64, signs `manifest.json` and `SHA256SUMS` with the
+  SteerMesh family minisign key, deploys the manifest and raw `mesh-axon`
+  binaries to `https://axon.steermesh.dev/axon/latest/` (what
+  `mesh mates install axon` reads) and publishes tarballs, raw binaries with
+  `<asset>.sha256` sidecars (the `gh release download` fallback contract of
+  `github.com/SteerMesh/mesh`'s `internal/ops/axon_install.go`), LICENSE and
+  THIRD_PARTY_NOTICES as GitHub release assets.
   `mesh-axon` is not built for windows: `internal/target`'s PTY adapters
   (`command_unix.go`, `shell.go`) are unix-only (`//go:build unix`), so
   `cmd/mesh-axon` does not currently compile for `GOOS=windows` --

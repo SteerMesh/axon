@@ -1,0 +1,10 @@
+{
+  "name": "axon-release-tooling",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Pinned tooling for the axon release workflow (Firebase Hosting deploy).",
+  "license": "SEE LICENSE IN ../../LICENSE",
+  "dependencies": {
+    "firebase-tools": "13.35.1"
+  }
+}

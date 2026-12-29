@@ -8,3 +8,6 @@
 *.sock
 coverage.out
 .env
+/public/
+/THIRD_PARTY_NOTICES
+/tools/release/node_modules/
