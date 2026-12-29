@@ -1,0 +1,10 @@
+{
+  "projects": { "default": "steermesh" },
+  "targets": {
+    "steermesh": {
+      "hosting": {
+        "axon": ["steermesh-axon"]
+      }
+    }
+  }
+}
