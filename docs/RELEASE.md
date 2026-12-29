@@ -56,24 +56,29 @@ versions of steps 2 and 3 (replace `reflex` with `axon`).
    the read-modify-confirm helper from reflex `docs/RELEASING.md` 1b, never
    retype the condition). The service account needs Firebase Hosting admin on
    `steermesh` (already granted for the family).
-3. **`release` environment, restricted to `v*` tags,** holding three
-   secrets with the same values reflex uses (set them yourself; they are
-   never committed or printed by the workflow):
-   - `WIF_PROVIDER`: the family WIF provider resource name
-   - `WIF_SA`: the `dist-publisher` service account email
-   - `MINISIGN_SECRET_KEY`: the passwordless family minisign secret key
-
-   Create the environment and its `v*` tag policy as in reflex
-   `docs/RELEASING.md` 1c (with `SteerMesh/axon`), then:
+3. **`release` environment, restricted to `v*` tags, with the signing key
+   as an environment secret and the WIF identifiers as variables** (as reflex
+   `docs/RELEASING.md` 1c and 1e, with `SteerMesh/axon`). The workflow reads
+   `secrets.MINISIGN_SECRET_KEY`, `vars.WIF_PROVIDER` and `vars.WIF_SA`:
    ```sh
-   gh secret set WIF_PROVIDER --repo SteerMesh/axon --env release
-   gh secret set WIF_SA --repo SteerMesh/axon --env release
    gh secret set MINISIGN_SECRET_KEY --repo SteerMesh/axon --env release < /path/to/family-minisign.key
+   gh variable set WIF_PROVIDER --repo SteerMesh/axon \
+     --body "projects/290859049147/locations/global/workloadIdentityPools/github/providers/github"
+   gh variable set WIF_SA --repo SteerMesh/axon \
+     --body "dist-publisher@steermesh.iam.gserviceaccount.com"
    ```
-   Recommended: a tag ruleset so only admins can create, move or delete `v*`
-   tags, and branch protection on the default branch (it is the trust root:
-   the scripts that run next to the signing key come from it).
-4. **Tag.** On the default branch:
+   (`--env release` on the two variables is optional.) Never store the key as
+   a repository secret (`gh secret set` without `--env`); it must be the
+   passwordless family key (`minisign -G -W`).
+4. **Tag ruleset (required):** only admins may create, move or delete `v*`
+   tags, as reflex `docs/RELEASING.md` 1d with `SteerMesh/axon`.
+5. **Protect the default branch (required):** a branch ruleset on `bootstrap`
+   (pull request required, no force push or deletion), as reflex
+   `docs/RELEASING.md` 1f with `main` replaced by `bootstrap`. It is the trust
+   root: the scripts that run next to the signing key come from it. The
+   workflow's tag and branch guards are mistake catchers, not the security
+   boundary.
+6. **Tag.** On the default branch:
    ```sh
    git tag -a v0.2.0 -m "mesh-axon v0.2.0" && git push origin v0.2.0
    ```

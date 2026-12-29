@@ -13,7 +13,7 @@ name: Release
 #     builds with scripts/release-ci.sh (release-local.sh + minisign with the
 #     family key + make verify against the family key) and uploads one tarball
 #     of dist/ and public/, with its sha256 as an output.
-#   publish     (contents: write, id-token: write; WIF secrets only)
+#   publish     (contents: write, id-token: write; no secrets, WIF vars only)
 #     checks the bundle sha256, authenticates to Google Cloud (stable tags),
 #     refuses downgrades, publishes the GitHub release, deploys
 #     public/axon/latest/ to Firebase Hosting (hosting:axon, site
@@ -40,6 +40,8 @@ concurrency:
 env:
   TAG: ${{ github.ref_name }}
   MINISIGN_VERSION: "0.12"
+  # sha256 of minisign-$MINISIGN_VERSION-linux.tar.gz (upstream release).
+  MINISIGN_SHA256: 9a599b48ba6eb7b1e80f12f36b94ceca7c00b7a5173c95c3efc88d9822957e73
 
 jobs:
   # Test code runs here, never in build-sign: a test could otherwise write
@@ -181,9 +183,8 @@ jobs:
           base="https://github.com/jedisct1/minisign/releases/download/$MINISIGN_VERSION"
           dir="$RUNNER_TEMP/minisign"; mkdir -p "$dir/bin"; cd "$dir"
           f="minisign-$MINISIGN_VERSION-linux.tar.gz"
-          want=9a599b48ba6eb7b1e80f12f36b94ceca7c00b7a5173c95c3efc88d9822957e73
           curl -fsSLo "$f" "$base/$f"
-          echo "$want  $f" | shasum -a 256 -c -
+          echo "$MINISIGN_SHA256  $f" | shasum -a 256 -c -
           tar -xzf "$f"
           install -m 0755 minisign-linux/x86_64/minisign bin/minisign
           echo "$dir/bin" >> "$GITHUB_PATH"
@@ -229,8 +230,8 @@ jobs:
   publish:
     needs: build-sign
     runs-on: ubuntu-latest
-    # Same environment: its v*-tag deployment policy gates this job too, and
-    # the WIF secrets live there.
+    # Same environment: no secret is read here, but its v*-tag deployment
+    # policy gates this job too (and a WIF condition may require it).
     environment: release
     timeout-minutes: 30
     permissions:
@@ -264,8 +265,8 @@ jobs:
         if: env.PRERELEASE != 'true'
         uses: google-github-actions/auth@6fc4af4b145ae7821d527454aa9bd537d1f2dc5f # v2.1.7
         with:
-          workload_identity_provider: ${{ secrets.WIF_PROVIDER }}
-          service_account: ${{ secrets.WIF_SA }}
+          workload_identity_provider: ${{ vars.WIF_PROVIDER }}
+          service_account: ${{ vars.WIF_SA }}
 
       - name: Install minisign (pinned upstream release, sha256-checked)
         run: |
@@ -273,9 +274,8 @@ jobs:
           base="https://github.com/jedisct1/minisign/releases/download/$MINISIGN_VERSION"
           dir="$RUNNER_TEMP/minisign"; mkdir -p "$dir/bin"; cd "$dir"
           f="minisign-$MINISIGN_VERSION-linux.tar.gz"
-          want=9a599b48ba6eb7b1e80f12f36b94ceca7c00b7a5173c95c3efc88d9822957e73
           curl -fsSLo "$f" "$base/$f"
-          echo "$want  $f" | shasum -a 256 -c -
+          echo "$MINISIGN_SHA256  $f" | shasum -a 256 -c -
           tar -xzf "$f"
           install -m 0755 minisign-linux/x86_64/minisign bin/minisign
           echo "$dir/bin" >> "$GITHUB_PATH"
