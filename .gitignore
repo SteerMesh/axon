@@ -11,3 +11,7 @@ coverage.out
 /public/
 /THIRD_PARTY_NOTICES
 /tools/release/node_modules/
+/ios/build/
+xcuserdata/
+*.xcresult
+DerivedData/

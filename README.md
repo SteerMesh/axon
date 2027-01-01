@@ -20,6 +20,7 @@ hardening backlog.
 | Agent      | `cmd/mesh-axon`   | Own sessions and expose the local IPC socket |
 | Relay      | `cmd/axon-relay`  | Route opaque encrypted frames                |
 | Web client | `web/`            | Mobile PWA terminal and prompt composer      |
+| iOS client | `ios/`            | Native iPhone voice client (AxonVoice)       |
 | Protocol   | `pkg/protocol/`   | Versioned wire messages                      |
 
 ## Development
@@ -55,6 +56,14 @@ installed Mesh workspaces and offers the runtimes supported by
 Axon cannot adopt an arbitrary process started in another terminal because it
 does not own that process's PTY. Start the process through Axon, or use the
 explicit `tmux-attach` target for an independently persistent terminal session.
+
+## iOS voice client
+
+`ios/` holds AxonVoice, a native SwiftUI iPhone app for the personal voice
+assistant. It is voice-first: hold or tap the mic, hear a short answer, and tap
+the action cards it offers. It calls the `pa_voice_agent` on the mesh agent endpoint
+over Tailscale and uses only system frameworks. To install it and connect it, see
+`docs/ios.md`.
 
 ## Security
 

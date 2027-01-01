@@ -1,0 +1,129 @@
+# XcodeGen spec for the Axon Voice iPhone client. The generated AxonVoice.xcodeproj is
+# committed so the project opens in Xcode without XcodeGen; regenerate with
+# `cd ios && xcodegen generate` after adding or removing files.
+name: AxonVoice
+options:
+  bundleIdPrefix: com.brainbreaking.axon
+  deploymentTarget:
+    iOS: "26.0"
+  createIntermediateGroups: true
+  developmentLanguage: en
+settings:
+  base:
+    DEVELOPMENT_TEAM: 647LMXX4U7
+    CODE_SIGN_STYLE: Automatic
+    SWIFT_VERSION: "6.0"
+    SWIFT_STRICT_CONCURRENCY: complete
+    SWIFT_APPROACHABLE_CONCURRENCY: NO
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+    TARGETED_DEVICE_FAMILY: "1"
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+targets:
+  AxonVoice:
+    type: application
+    platform: iOS
+    sources:
+      - path: AxonVoice
+    dependencies:
+      - target: AxonVoiceWidget
+        embed: true
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.brainbreaking.axon.voice
+        PRODUCT_NAME: AxonVoice
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        INFOPLIST_FILE: AxonVoice/Resources/Info.plist
+        GENERATE_INFOPLIST_FILE: NO
+    info:
+      path: AxonVoice/Resources/Info.plist
+      properties:
+        CFBundleDisplayName: Mesh
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        LSRequiresIPhoneOS: true
+        UILaunchScreen: {}
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+        UIRequiredDeviceCapabilities:
+          - arm64
+        CFBundleURLTypes:
+          - CFBundleURLName: com.brainbreaking.axon.voice
+            CFBundleURLSchemes:
+              - axonvoice
+        NSSpeechRecognitionUsageDescription: Mesh turns what you say into text on this iPhone. The text of your request is then sent to your own Mesh server to get an answer.
+        NSMicrophoneUsageDescription: Mesh listens only while you hold or tap the mic button, or right after you start it from Siri, Shortcuts or the Action Button. Opening Mesh from its widget waits for you to tap the mic.
+        NSCalendarsFullAccessUsageDescription: When you ask about your day, Mesh reads today's and tomorrow's events and sends them to your own Mesh server with your request. It adds events only after you tap Add.
+        NSCalendarsWriteOnlyAccessUsageDescription: Mesh adds events to your calendar only after you tap Add.
+        NSRemindersFullAccessUsageDescription: When you ask about your tasks, Mesh reads your open reminders and sends them to your own Mesh server with your request. It adds reminders only after you tap Add.
+        NSContactsUsageDescription: When you tap Call or Message on a card, Mesh looks up that contact's number or email on this iPhone. Contacts are not sent anywhere.
+  AxonVoiceWidget:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: AxonVoiceWidget
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.brainbreaking.axon.voice.widget
+        PRODUCT_NAME: AxonVoiceWidget
+        INFOPLIST_FILE: AxonVoiceWidget/Info.plist
+        GENERATE_INFOPLIST_FILE: NO
+        SKIP_INSTALL: YES
+    info:
+      path: AxonVoiceWidget/Info.plist
+      properties:
+        CFBundleDisplayName: Ask Mesh
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+  AxonVoiceTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: AxonVoiceTests
+        excludes:
+          - Fixtures
+      # A folder reference: every file dropped into Fixtures/ is bundled without
+      # regenerating the project (for example the steer-box contract-vectors.json).
+      - path: AxonVoiceTests/Fixtures
+        type: folder
+        buildPhase: resources
+    dependencies:
+      - target: AxonVoice
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.brainbreaking.axon.voice.tests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_HOST: $(BUILT_PRODUCTS_DIR)/AxonVoice.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/AxonVoice
+        BUNDLE_LOADER: $(TEST_HOST)
+  AxonVoiceUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: AxonVoiceUITests
+    dependencies:
+      - target: AxonVoice
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.brainbreaking.axon.voice.uitests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: AxonVoice
+schemes:
+  AxonVoice:
+    build:
+      targets:
+        AxonVoice: all
+        AxonVoiceTests: [test]
+        AxonVoiceUITests: [test]
+    test:
+      config: Debug
+      gatherCoverageData: true
+      targets:
+        - AxonVoiceTests
+        - AxonVoiceUITests
+    run:
+      config: Debug

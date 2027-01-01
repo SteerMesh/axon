@@ -1,0 +1,82 @@
+[
+ {
+  "name": "plate-afternoon",
+  "valid": true,
+  "reply": "```pa-reply\n{\"say\": \"You have the DRIFT review at three, and the invoice is due at five.\", \"show\": \"15:00-16:00 DRIFT review (Zoom)\\nDue 17:00: Send invoice to client\", \"actions\": [{\"id\": \"remind\", \"kind\": \"create_reminder\", \"label\": \"Remind me at 4:30\", \"params\": {\"title\": \"Send invoice to client\", \"due\": \"2027-01-01T16:30:00-05:00\"}}, {\"id\": \"tomorrow\", \"kind\": \"reply\", \"label\": \"And tomorrow?\", \"params\": {\"text\": \"What about tomorrow?\"}}]}\n```"
+ },
+ {
+  "name": "unknown-fact",
+  "valid": true,
+  "reply": "```pa-reply\n{\"say\": \"I don't know that from here.\", \"actions\": [{\"id\": \"gh\", \"kind\": \"reply\", \"label\": \"Check GitHub\", \"params\": {\"text\": \"Check GitHub for open PRs\"}}]}\n```"
+ },
+ {
+  "name": "spanish",
+  "valid": true,
+  "reply": "```pa-reply\n{\"say\": \"Tienes la revisión a las tres.\", \"show\": \"15:00-16:00 Revisión DRIFT\"}\n```"
+ },
+ {
+  "name": "event",
+  "valid": true,
+  "reply": "```pa-reply\n{\"say\": \"I can add lunch with Ana tomorrow at noon.\", \"actions\": [{\"id\": \"lunch\", \"kind\": \"create_event\", \"label\": \"Add lunch\", \"params\": {\"title\": \"Lunch with Ana\", \"start\": \"2027-01-02T12:00:00-05:00\", \"end\": \"2027-01-02T13:00:00-05:00\", \"location\": \"Cafe\"}}]}\n```"
+ },
+ {
+  "name": "message-and-call",
+  "valid": true,
+  "reply": "```pa-reply\n{\"say\": \"I drafted a note to Ana.\", \"actions\": [{\"id\": \"msg\", \"kind\": \"compose_message\", \"label\": \"Message Ana\", \"params\": {\"to\": \"Ana\", \"body\": \"Running late.\"}}, {\"id\": \"call\", \"kind\": \"call\", \"label\": \"Call Ana\", \"params\": {\"to\": \"Ana\"}}, {\"id\": \"cp\", \"kind\": \"copy\", \"label\": \"Copy\", \"params\": {\"text\": \"Running late.\"}}, {\"id\": \"pr\", \"kind\": \"open_pr\", \"label\": \"Open #201\", \"params\": {\"repo\": \"SteerMesh/mesh\", \"number\": 201}}]}\n```"
+ },
+ {
+  "name": "prose-outside-fence",
+  "valid": false,
+  "reply": "Done! ```pa-reply\n{\"say\": \"Added.\"}\n```"
+ },
+ {
+  "name": "claims-done-with-extra-key",
+  "valid": false,
+  "reply": "```pa-reply\n{\"say\": \"Done.\", \"status\": \"ok\"}\n```"
+ },
+ {
+  "name": "url-not-allowlisted",
+  "valid": false,
+  "reply": "```pa-reply\n{\"say\": \"Here.\", \"actions\": [{\"id\": \"u\", \"kind\": \"open_url\", \"label\": \"Open\", \"params\": {\"url\": \"https://evil.example/\"}}]}\n```"
+ },
+ {
+  "name": "event-ends-before-start",
+  "valid": false,
+  "reply": "```pa-reply\n{\"say\": \"Sure.\", \"actions\": [{\"id\": \"e\", \"kind\": \"create_event\", \"label\": \"Add\", \"params\": {\"title\": \"x\", \"start\": \"2027-01-02T13:00:00-05:00\", \"end\": \"2027-01-02T12:00:00-05:00\"}}]}\n```"
+ },
+ {
+  "name": "due-without-offset",
+  "valid": false,
+  "reply": "```pa-reply\n{\"say\": \"Sure.\", \"actions\": [{\"id\": \"r\", \"kind\": \"create_reminder\", \"label\": \"Add\", \"params\": {\"title\": \"x\", \"due\": \"2027-01-02T09:00:00\"}}]}\n```"
+ },
+ {
+  "name": "five-actions",
+  "valid": false,
+  "reply": "```pa-reply\n{\"say\": \"Pick one.\", \"actions\": [{\"id\": \"a0\", \"kind\": \"reply\", \"label\": \"x\", \"params\": {\"text\": \"x\"}}, {\"id\": \"a1\", \"kind\": \"reply\", \"label\": \"x\", \"params\": {\"text\": \"x\"}}, {\"id\": \"a2\", \"kind\": \"reply\", \"label\": \"x\", \"params\": {\"text\": \"x\"}}, {\"id\": \"a3\", \"kind\": \"reply\", \"label\": \"x\", \"params\": {\"text\": \"x\"}}, {\"id\": \"a4\", \"kind\": \"reply\", \"label\": \"x\", \"params\": {\"text\": \"x\"}}]}\n```"
+ },
+ {
+  "name": "plain-text",
+  "valid": false,
+  "reply": "You have the DRIFT review at three."
+ },
+ {
+  "name": "trailing-comma",
+  "valid": false,
+  "reply": "```pa-reply\n{\"say\": \"hi\",}\n```"
+ },
+ {
+  "name": "trailing-comma-in-array",
+  "valid": false,
+  "reply": "```pa-reply\n{\"say\": \"hi\", \"actions\": [],}\n```"
+ },
+ {
+  "name": "leading-bom",
+  "valid": false,
+  "reply": "```pa-reply\n﻿{\"say\": \"hi\"}\n```"
+ },
+ {
+  "name": "duplicate-say",
+  "valid": false,
+  "reply": "```pa-reply\n{\"say\": \"hi\", \"say\": \"bye\"}\n```"
+ }
+]
