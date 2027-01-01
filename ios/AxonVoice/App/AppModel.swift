@@ -204,6 +204,10 @@ final class AppModel {
     func promptFromLink() {
         guard phase == .idle || phase == .speaking else { return }
         if phase == .speaking { cancelAll() }
+        // A fresh invitation: the previous answer and its cards are cleared.
+        reply = nil
+        lastRequest = nil
+        liveTranscript = ""
         promptToTalk = true
     }
 
@@ -246,7 +250,14 @@ final class AppModel {
                 }
             } catch {
                 guard flow == id else { return }
-                if error == .cancelled { phase = .idle; audio.deactivate(); return }
+                // A cancel that came through cancelAll() already ended the flow and released
+                // the session; only a cancel from elsewhere still needs cleaning up here.
+                if error == .cancelled {
+                    guard phase == .listening else { return }
+                    phase = .idle
+                    audio.deactivate()
+                    return
+                }
                 phase = .idle
                 notice = .problem(error.message)
                 speak(error.message, flow: id)

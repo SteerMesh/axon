@@ -90,8 +90,8 @@ listening.
 You can also say "Ask Mesh" or "Talk to Mesh" to Siri.
 
 To add the lock-screen widget, long-press the Lock Screen, tap Customize → Lock Screen,
-tap the widget area, and add **Ask Mesh**. The widget opens Mesh ready to talk; tap the
-mic to start.
+tap the widget area, and add **Ask Mesh**. The widget opens Mesh, ready to talk: it shows
+"Tap to talk", clears the previous answer, and waits for you to tap the mic.
 
 ## Development
 
@@ -118,8 +118,12 @@ xcodebuild -project AxonVoice.xcodeproj -scheme AxonVoice \
   `URLProtocol` for the Mesh host and a scripted listener, then drives the whole flow:
   idle cards, listening, thinking, the reply with cards, the confirm sheet, the
   unreachable host, and a widget link that waits for a tap.
-- **Golden fixtures:** to check against the steer-box workspace evals, drop them into
-  `AxonVoiceTests/Fixtures/` as a JSON array of `{ "name", "reply", "valid" }`.
+- **Golden fixtures:** every `*.json` file in `AxonVoiceTests/Fixtures/` is loaded. The
+  folder is bundled as a folder reference, so a new file needs no project change. Each
+  file is a JSON array of `{ "name", "reply", "valid" }`, and a file that doesn't decode
+  fails the test. The agent side's shared vectors
+  (`workspaces/personal-assistant/evals/contract-vectors.json` in steer-box) can be
+  copied in as is.
 
 ### Escaping context
 
@@ -131,13 +135,18 @@ a block:
    ＜ ≮ and so on) form runs. Combining marks and invisible characters inside a run do
    not break it.
 3. Any run worth three or more brackets becomes `[lt×N]` or `[gt×N]`. That text can't
-   be read as a delimiter.
+   be read as a delimiter. Hangul fillers count as invisible here too.
+
+One-line fields (titles, locations, PR titles) also lose bidi controls (U+202A to U+202E
+and U+2066 to U+2069), so text can't be visually reordered.
 
 ### Tightened rules
 
 The app may tighten the contract but never loosen it. It tightens it in these ways:
 
-- Duplicate JSON keys make a reply invalid.
+- Duplicate JSON keys, a trailing comma or a byte order mark make a reply invalid.
+  `JSONSerialization` accepts all three, so the app checks for them first, as the
+  agent-side checker does.
 - Required strings must be non-empty after trimming: `reply.text`, titles, `to`, `body`
   and `copy.text`.
 - Dates must fall in the years 2000 to 2100, and an event can last at most 31 days.

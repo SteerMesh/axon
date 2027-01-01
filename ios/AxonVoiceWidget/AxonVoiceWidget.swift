@@ -1,8 +1,9 @@
 import SwiftUI
 import WidgetKit
 
-/// Lock-screen shortcut: a static mic that opens the app straight into listening
-/// (`axonvoice://listen`). It shows no data, so it never needs a timeline refresh.
+/// Lock-screen shortcut: a static mic that opens Mesh, ready to talk
+/// (`axonvoice://listen`). The app shows "Tap to talk" and never starts the microphone
+/// from a link on its own. It shows no data, so it never needs a timeline refresh.
 struct AskMeshWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "AskMeshWidget", provider: Provider()) { _ in
@@ -11,7 +12,7 @@ struct AskMeshWidget: Widget {
                 .widgetURL(URL(string: "axonvoice://listen"))
         }
         .configurationDisplayName("Ask Mesh")
-        .description("Opens Mesh and starts listening.")
+        .description("Opens Mesh, ready to talk.")
         .supportedFamilies([.accessoryCircular, .accessoryRectangular, .accessoryInline])
     }
 

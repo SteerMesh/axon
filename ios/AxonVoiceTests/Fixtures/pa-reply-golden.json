@@ -58,5 +58,25 @@
   "name": "plain-text",
   "valid": false,
   "reply": "You have the DRIFT review at three."
+ },
+ {
+  "name": "trailing-comma",
+  "valid": false,
+  "reply": "```pa-reply\n{\"say\": \"hi\",}\n```"
+ },
+ {
+  "name": "trailing-comma-in-array",
+  "valid": false,
+  "reply": "```pa-reply\n{\"say\": \"hi\", \"actions\": [],}\n```"
+ },
+ {
+  "name": "leading-bom",
+  "valid": false,
+  "reply": "```pa-reply\n﻿{\"say\": \"hi\"}\n```"
+ },
+ {
+  "name": "duplicate-say",
+  "valid": false,
+  "reply": "```pa-reply\n{\"say\": \"hi\", \"say\": \"bye\"}\n```"
  }
 ]

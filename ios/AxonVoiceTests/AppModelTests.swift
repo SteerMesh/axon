@@ -4,8 +4,9 @@ import Testing
 
 // MARK: - Fakes
 
-/// A listener whose start and stop wait for the test. It deliberately ignores `cancel()`
-/// while a start is pending (the worst case), so the model must stop it afterwards.
+/// A listener whose start and stop wait for the test. With `honorsCancel`, a pending start
+/// throws `.cancelled` when cancelled (like `SystemSpeechListener`); without it, it
+/// ignores the cancel and finishes anyway (the worst case), so the model must stop it.
 @MainActor
 final class GatedListener: SpeechListening {
     var transcript = "what's on my plate"
@@ -14,12 +15,16 @@ final class GatedListener: SpeechListening {
     private(set) var cancelCount = 0
     var gateStart = false
     var gateStop = false
+    var honorsCancel = false
+    private var cancelledWhilePending = false
     private var startWaiters: [CheckedContinuation<Void, Never>] = []
     private var stopWaiters: [CheckedContinuation<Void, Never>] = []
 
     func start(locale: Locale, onPartial: @escaping @MainActor (String) -> Void) async throws(ListenError) {
         startCount += 1
+        cancelledWhilePending = false
         if gateStart { await withCheckedContinuation { startWaiters.append($0) } }
+        if honorsCancel && cancelledWhilePending { throw .cancelled }
         recording = true
         onPartial(transcript)
     }
@@ -33,6 +38,10 @@ final class GatedListener: SpeechListening {
     func cancel() {
         cancelCount += 1
         recording = false
+        if !startWaiters.isEmpty {
+            cancelledWhilePending = true
+            if honorsCancel { releaseStart() }
+        }
     }
 
     func releaseStart() { startWaiters.forEach { $0.resume() }; startWaiters.removeAll() }
@@ -43,22 +52,37 @@ final class GatedListener: SpeechListening {
 final class GatedSpeaker: SpeechSpeaking {
     private(set) var spoken: [String] = []
     private(set) var stopCount = 0
-    private var waiter: CheckedContinuation<Void, Never>?
-    var isSpeaking: Bool { waiter != nil }
+    /// When true, `stop()` leaves utterances waiting, like a late didCancel callback.
+    var deferStops = false
+    private var waiters: [CheckedContinuation<Void, Never>] = []
+    var pending: Int { waiters.count }
 
     func speak(_ text: String, preferredLanguage: String) async {
         spoken.append(text)
-        await withCheckedContinuation { waiter = $0 }
+        await withCheckedContinuation { waiters.append($0) }
     }
 
     func stop() {
         stopCount += 1
-        finish()
+        if !deferStops { finishAll() }
     }
 
+    /// Ends the newest utterance.
     func finish() {
-        waiter?.resume()
-        waiter = nil
+        guard let last = waiters.popLast() else { return }
+        last.resume()
+    }
+
+    /// Ends the oldest utterance (a stale one, when stops were deferred).
+    func finishOldest() {
+        guard !waiters.isEmpty else { return }
+        waiters.removeFirst().resume()
+    }
+
+    func finishAll() {
+        let all = waiters
+        waiters.removeAll()
+        all.forEach { $0.resume() }
     }
 }
 
@@ -157,7 +181,21 @@ struct AppModelTests {
         #expect(h.model.reply?.say == "You're free after three.")
     }
 
-    @Test func cancelDuringStartLeavesNoMicRecording() async {
+    @Test func cancelDuringStartReleasesAudioExactlyOnce() async {
+        let h = Harness()
+        h.listener.gateStart = true
+        h.listener.honorsCancel = true
+        h.model.micToggle()
+        await eventually { h.listener.startCount == 1 }
+        h.model.cancelAll()
+        await settle()
+        #expect(h.model.phase == .idle)
+        #expect(!h.listener.recording)
+        #expect(h.client.calls == 0)
+        #expect(h.audio.deactivations == 1)
+    }
+
+    @Test func startThatIgnoresCancelIsStoppedAfterwards() async {
         let h = Harness()
         h.listener.gateStart = true
         h.model.micToggle()
@@ -170,7 +208,31 @@ struct AppModelTests {
         #expect(!h.listener.recording)
         #expect(h.model.phase == .idle)
         #expect(h.client.calls == 0)
-        #expect(h.audio.deactivations >= 1)
+        #expect(h.audio.deactivations == 1)
+        #expect(h.listener.cancelCount >= 2)   // once by cancelAll, once after the late start
+    }
+
+    /// Only the flow id stops a stale speak task here: when the old utterance finally
+    /// ends, the phase is `.speaking` again for the new reply, so a phase check alone
+    /// would let it end the new flow and release the session mid-speech.
+    @Test func staleSpeechCannotEndTheNewFlow() async {
+        let h = Harness()
+        h.speaker.deferStops = true
+        h.model.send("first")
+        await eventually { h.model.phase == .speaking }
+        h.model.tap(PAAction(id: "r", label: "More", kind: .reply(text: "second")))
+        await eventually { h.speaker.spoken.count == 2 }
+        #expect(h.model.phase == .speaking)
+        #expect(h.speaker.pending == 2)
+
+        h.speaker.finishOldest()   // the first reply's utterance ends late
+        await settle()
+        #expect(h.model.phase == .speaking)
+        #expect(h.audio.deactivations == 0)
+
+        h.speaker.finish()
+        await eventually { h.model.phase == .idle }
+        #expect(h.audio.deactivations == 1)
     }
 
     @Test func holdAbandonedByTheSystemStopsTheMic() async {

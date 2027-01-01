@@ -259,6 +259,17 @@ struct ReplyValidatorTests {
         #expect(JSONDuplicateKeys.containsDuplicate(#"{"a": "x\"y", "b": 1, "a": 2}"#) == true)
     }
 
+    @Test func trailingCommasAndBOMAreInvalid() {
+        invalid(fence(#"{"say": "hi",}"#))
+        invalid(fence(#"{"say": "hi", "actions": [],}"#))
+        invalid(reply(actions: [#"{"id": "a", "kind": "reply", "label": "x", "params": {"text": "x",}}"#]))
+        invalid(fence("\u{FEFF}{\"say\": \"hi\"}"))
+        invalid("\u{FEFF}" + fence(#"{"say": "hi"}"#))
+        // Commas and BOMs inside strings are just text.
+        #expect((try? ReplyValidator.validate(fence(#"{"say": "a,} b,]"}"#)))?.say == "a,} b,]")
+        #expect((try? ReplyValidator.validate(fence("{\"say\": \"x\u{FEFF}y\"}")))?.say == "x\u{FEFF}y")
+    }
+
     @Test func eventDurationIsBounded() throws {
         #expect(throws: Never.self) {
             try ReplyValidator.validate(reply(actions: [action("create_event",

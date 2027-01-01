@@ -132,7 +132,12 @@ private struct StatusArea: View {
                 }
                 ThinkingIndicator()
             case .idle, .speaking:
-                if let reply = model.reply {
+                if model.promptToTalk {
+                    Text("Tap to talk")
+                        .font(.largeTitle.weight(.bold))
+                        .foregroundStyle(Color.accentColor)
+                        .accessibilityIdentifier("tapToTalk")
+                } else if let reply = model.reply {
                     if let request = model.lastRequest {
                         Text(request)
                             .font(.callout)
@@ -149,11 +154,6 @@ private struct StatusArea: View {
                             .foregroundStyle(.secondary)
                             .accessibilityIdentifier("show")
                     }
-                } else if model.promptToTalk {
-                    Text("Tap to talk")
-                        .font(.largeTitle.weight(.bold))
-                        .foregroundStyle(Color.accentColor)
-                        .accessibilityIdentifier("tapToTalk")
                 } else {
                     Text("Hold the mic and talk, or tap it once and speak.")
                         .font(.title2)

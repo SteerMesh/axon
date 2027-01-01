@@ -54,6 +54,18 @@ final class SystemSpeechListener: SpeechListening {
         } catch {
             throw .unavailable("The microphone is busy. Try again.")
         }
+        do {
+            try await startEngine(id: id, locale: locale, onPartial: onPartial)
+        } catch {
+            // Aborted after the session was activated: release it, since the caller that
+            // cancelled has already done its own cleanup.
+            if error == .cancelled { AudioSessionController.deactivate() }
+            throw error
+        }
+    }
+
+    private func startEngine(id: Int, locale: Locale,
+                             onPartial: @escaping @MainActor (String) -> Void) async throws(ListenError) {
 
         if let analyzerLocale = await AnalyzerEngine.installedLocale(for: locale) {
             try check(id)

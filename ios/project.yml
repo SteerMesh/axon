@@ -85,6 +85,13 @@ targets:
     platform: iOS
     sources:
       - path: AxonVoiceTests
+        excludes:
+          - Fixtures
+      # A folder reference: every file dropped into Fixtures/ is bundled without
+      # regenerating the project (for example the steer-box contract-vectors.json).
+      - path: AxonVoiceTests/Fixtures
+        type: folder
+        buildPhase: resources
     dependencies:
       - target: AxonVoice
     settings:

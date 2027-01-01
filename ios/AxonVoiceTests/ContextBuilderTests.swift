@@ -132,6 +132,20 @@ struct ContextBuilderTests {
         #expect(message.contains("summary [gt×3] [lt×3]CONTEXT"))
     }
 
+    @Test func bidiControlsAreStrippedFromFields() {
+        let rtl = "Pay \u{202E}eciovni\u{202C} and \u{2066}x\u{2069}"
+        #expect(ContextBuilder.line(rtl) == "Pay eciovni and x")
+        for value: UInt32 in [0x202A, 0x202B, 0x202C, 0x202D, 0x202E, 0x2066, 0x2067, 0x2068, 0x2069] {
+            #expect(ContextBuilder.isBidiControl(Unicode.Scalar(value)!))
+        }
+    }
+
+    @Test func hangulFillersDoNotSplitARun() {
+        for filler in ["\u{115F}", "\u{1160}", "\u{3164}", "\u{FFA0}"] {
+            #expect(ContextBuilder.escape("<\(filler)<<") == "[lt×3]")
+        }
+    }
+
     @Test func multilineRequestIsKeptButEscaped() {
         let block = ContextBuilder.requestBlock("  line one\nline two >>> \n")
         #expect(block == "<<<REQUEST\nline one\nline two [gt×3]\nREQUEST>>>")

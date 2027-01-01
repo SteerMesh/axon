@@ -35,13 +35,13 @@
 		C11892E195E8C8A9AE16412F /* SpeechSpeaker.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6E01839982D2508A1EA05E70 /* SpeechSpeaker.swift */; };
 		C2C33570FA55BBC4F343FE8E /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = D2CC41D23905990EE2CA7DD5 /* Assets.xcassets */; };
 		C584DD52C14DC0DB9E8BE831 /* GitHubProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9F5B8A75207805C3B7B3C0ED /* GitHubProvider.swift */; };
+		DEF49725E186631F36D552AF /* Fixtures in Resources */ = {isa = PBXBuildFile; fileRef = 3E26C54B0D484DBEE0B6E7A2 /* Fixtures */; };
 		E1777EA4571AD1265869F2B4 /* ISO8601Offset.swift in Sources */ = {isa = PBXBuildFile; fileRef = 059DE3E417386EDEDC782E4E /* ISO8601Offset.swift */; };
 		E5CDF3CEA8624CD98E0BDDC1 /* Sheets.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1672B5FE0EBEA5AD31ED3C71 /* Sheets.swift */; };
 		E6BD4B8FBD01B99D98FF8217 /* AxonVoiceWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 155A09C7B5D7F9A5AE89499C /* AxonVoiceWidget.swift */; };
 		E7EAFC2DF4F933CA38F3D1D9 /* ActionDescription.swift in Sources */ = {isa = PBXBuildFile; fileRef = 36200E728761EC1564071536 /* ActionDescription.swift */; };
 		E94B9B49C4B4C1960DD15437 /* AxonVoiceApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3A22E6D7A144854B66B30A10 /* AxonVoiceApp.swift */; };
 		EB79D9C4C6BD85B68FB0FC98 /* JSONDuplicateKeys.swift in Sources */ = {isa = PBXBuildFile; fileRef = 326186D7C6C2182A72F92BDF /* JSONDuplicateKeys.swift */; };
-		EEA948C331EBCE94660B3C55 /* pa-reply-golden.json in Resources */ = {isa = PBXBuildFile; fileRef = BAF9757A08BA84EE5FDFC9D3 /* pa-reply-golden.json */; };
 		F63035AC63356DBA2EBDC43A /* MeshClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = A8E3C959CDF7DD47525BC56B /* MeshClient.swift */; };
 		FF8E71C48F3D75710CA0D46F /* ContextGatherer.swift in Sources */ = {isa = PBXBuildFile; fileRef = CD653693752A38D1807FE7D7 /* ContextGatherer.swift */; };
 /* End PBXBuildFile section */
@@ -96,6 +96,7 @@
 		36200E728761EC1564071536 /* ActionDescription.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActionDescription.swift; sourceTree = "<group>"; };
 		36C103A6A0F9F136997BE17A /* ActionPerformer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActionPerformer.swift; sourceTree = "<group>"; };
 		3A22E6D7A144854B66B30A10 /* AxonVoiceApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AxonVoiceApp.swift; sourceTree = "<group>"; };
+		3E26C54B0D484DBEE0B6E7A2 /* Fixtures */ = {isa = PBXFileReference; lastKnownFileType = folder; name = Fixtures; path = AxonVoiceTests/Fixtures; sourceTree = SOURCE_ROOT; };
 		404E6B4BF17EAC97BA9EE16E /* ContextBuilder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContextBuilder.swift; sourceTree = "<group>"; };
 		53D4A8BC74202F836FE253EA /* EventKitProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EventKitProvider.swift; sourceTree = "<group>"; };
 		5DA8420E0DA13FAB8884E5E3 /* MainFlowUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainFlowUITests.swift; sourceTree = "<group>"; };
@@ -113,7 +114,6 @@
 		A9EAD6CA3A7DF2B66DA578B5 /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
 		AE4E68021C9C85A2AFC91169 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		AEBE31F138DB93A3C7A28F4B /* AppSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppSettings.swift; sourceTree = "<group>"; };
-		BAF9757A08BA84EE5FDFC9D3 /* pa-reply-golden.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "pa-reply-golden.json"; sourceTree = "<group>"; };
 		BE81014622E452F9C3FC4BCD /* GoldenFixtureTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GoldenFixtureTests.swift; sourceTree = "<group>"; };
 		C4213CF9573BB58E5B664E2C /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		C8DA7AC0A88126720892FE72 /* AppModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppModelTests.swift; sourceTree = "<group>"; };
@@ -130,14 +130,6 @@
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
-		049A895DAF3C3A94B1DE0A96 /* Fixtures */ = {
-			isa = PBXGroup;
-			children = (
-				BAF9757A08BA84EE5FDFC9D3 /* pa-reply-golden.json */,
-			);
-			path = Fixtures;
-			sourceTree = "<group>";
-		};
 		055DD76239445614B68DDF3B /* AxonVoice */ = {
 			isa = PBXGroup;
 			children = (
@@ -241,10 +233,10 @@
 			children = (
 				C8DA7AC0A88126720892FE72 /* AppModelTests.swift */,
 				F9452F674C4ABD628162D2F8 /* ContextBuilderTests.swift */,
+				3E26C54B0D484DBEE0B6E7A2 /* Fixtures */,
 				BE81014622E452F9C3FC4BCD /* GoldenFixtureTests.swift */,
 				CBE1253D511D9CE1571DBA1E /* MeshClientTests.swift */,
 				F5E709DDC7A9C699A9B40C7D /* ReplyValidatorTests.swift */,
-				049A895DAF3C3A94B1DE0A96 /* Fixtures */,
 			);
 			path = AxonVoiceTests;
 			sourceTree = "<group>";
@@ -438,7 +430,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				EEA948C331EBCE94660B3C55 /* pa-reply-golden.json in Resources */,
+				DEF49725E186631F36D552AF /* Fixtures in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

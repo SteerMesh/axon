@@ -38,7 +38,7 @@ enum ReplyValidator {
 
     static func validate(_ raw: String) throws(Failure) -> PAReply {
         let json = try extractFence(raw)
-        guard !JSONDuplicateKeys.containsDuplicate(json) else { throw .invalidJSON }
+        guard !JSONDuplicateKeys.violation(json) else { throw .invalidJSON }
         guard let data = json.data(using: .utf8),
               let object = try? JSONSerialization.jsonObject(with: data, options: []),
               let root = object as? [String: Any] else { throw .invalidJSON }

@@ -102,8 +102,15 @@ enum ContextBuilder {
         }
     }
 
+    /// Bidi embedding, override and isolate controls, which can reorder what a reader sees.
+    static func isBidiControl(_ scalar: Unicode.Scalar) -> Bool {
+        (0x202A...0x202E).contains(scalar.value) || (0x2066...0x2069).contains(scalar.value)
+    }
+
     /// Combining marks and invisible characters that must not split a bracket run.
     static func isAbsorbed(_ scalar: Unicode.Scalar) -> Bool {
+        // Hangul fillers render as blanks but are letters, not marks.
+        if [0x115F, 0x1160, 0x3164, 0xFFA0].contains(scalar.value) { return true }
         switch scalar.properties.generalCategory {
         case .nonspacingMark, .spacingMark, .enclosingMark, .format:
             return true
@@ -114,7 +121,8 @@ enum ContextBuilder {
 
     /// Escapes and folds a one-line field (newlines and tabs become spaces).
     static func line(_ text: String, max: Int = 160) -> String {
-        let folded = text.components(separatedBy: .newlines).joined(separator: " ")
+        let visible = String(String.UnicodeScalarView(text.unicodeScalars.filter { !isBidiControl($0) }))
+        let folded = visible.components(separatedBy: .newlines).joined(separator: " ")
             .replacingOccurrences(of: "\t", with: " ")
             .trimmingCharacters(in: .whitespaces)
         let escaped = escape(folded)
