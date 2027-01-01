@@ -1,0 +1,197 @@
+import Foundation
+
+/// Plain snapshots the context providers hand to the builder. They carry untrusted text
+/// (titles written by other people and tools) that the builder escapes.
+struct CalendarItem: Equatable, Sendable {
+    var title: String
+    var start: Date
+    var end: Date
+    var isAllDay: Bool
+    var location: String?
+}
+
+struct ReminderItem: Equatable, Sendable {
+    var title: String
+    var due: Date?
+}
+
+struct RepoStatus: Equatable, Sendable {
+    struct PR: Equatable, Sendable { var number: Int; var title: String }
+    var name: String            // "mesh", "bb-site"
+    var openPRs: [PR]
+    var openPRCount: Int
+    var lastMergeSHA: String?   // full or short SHA
+    var lastMergeAt: Date?
+    var ci: CIState
+
+    enum CIState: String, Sendable { case green, red, running, none = "no CI", unknown }
+}
+
+struct ContextSnapshot: Sendable {
+    var now: Date
+    var timeZone: TimeZone
+    var locale: String          // "en-US"
+    var calendar: [CalendarItem]?
+    var reminders: [ReminderItem]?
+    var github: [RepoStatus]?
+}
+
+/// Builds the single user message of contract section 2.
+enum ContextBuilder {
+    /// Neutralises block delimiters inside untrusted data: every run of three or more
+    /// `<` or `>` becomes the same number of `‹` / `›`.
+    static func escape(_ text: String) -> String {
+        var out = ""
+        out.reserveCapacity(text.count)
+        var chars = Array(text)
+        var index = 0
+        while index < chars.count {
+            let c = chars[index]
+            if c == "<" || c == ">" {
+                var end = index
+                while end < chars.count, chars[end] == c { end += 1 }
+                let run = end - index
+                let replacement: Character = run >= 3 ? (c == "<" ? "‹" : "›") : c
+                out.append(String(repeating: replacement, count: run))
+                index = end
+            } else {
+                out.append(c)
+                index += 1
+            }
+        }
+        chars.removeAll()
+        return out
+    }
+
+    /// Escapes and folds a one-line field (newlines and tabs become spaces).
+    static func line(_ text: String, max: Int = 160) -> String {
+        let folded = text.components(separatedBy: .newlines).joined(separator: " ")
+            .replacingOccurrences(of: "\t", with: " ")
+            .trimmingCharacters(in: .whitespaces)
+        let escaped = escape(folded)
+        return escaped.count > max ? String(escaped.prefix(max - 1)) + "…" : escaped
+    }
+
+    static func requestBlock(_ request: String) -> String {
+        "<<<REQUEST\n\(escape(request.trimmingCharacters(in: .whitespacesAndNewlines)))\nREQUEST>>>"
+    }
+
+    static func build(request: String, context: ContextSnapshot) -> String {
+        var blocks: [String] = []
+        let now = ISO8601Offset.format(context.now, timeZone: context.timeZone)
+        blocks.append("<<<CONTEXT now=\"\(now)\" tz=\"\(line(context.timeZone.identifier))\" locale=\"\(line(context.locale))\">>>")
+
+        if let items = context.calendar {
+            blocks.append(calendarBlock(items, now: context.now, timeZone: context.timeZone))
+        }
+        if let items = context.reminders {
+            blocks.append(remindersBlock(items, now: context.now, timeZone: context.timeZone))
+        }
+        if let repos = context.github {
+            blocks.append(githubBlock(repos, now: context.now))
+        }
+        blocks.append(requestBlock(request))
+        return blocks.joined(separator: "\n")
+    }
+
+    // MARK: Blocks
+
+    static func calendarBlock(_ items: [CalendarItem], now: Date, timeZone: TimeZone) -> String {
+        var cal = Calendar(identifier: .gregorian)
+        cal.timeZone = timeZone
+        let today = cal.startOfDay(for: now)
+        let tomorrow = cal.date(byAdding: .day, value: 1, to: today)!
+        let dayAfter = cal.date(byAdding: .day, value: 2, to: today)!
+
+        func lines(from: Date, to: Date) -> [String] {
+            items.filter { $0.end > from && $0.start < to }
+                .sorted { ($0.isAllDay ? 0 : 1, $0.start) < ($1.isAllDay ? 0 : 1, $1.start) }
+                .prefix(20)
+                .map { item in
+                    let when = item.isAllDay ? "all-day" : "\(hm(item.start, cal))-\(hm(item.end, cal))"
+                    var text = "\(when) \(line(item.title))"
+                    if let location = item.location, !location.trimmingCharacters(in: .whitespaces).isEmpty {
+                        text += " (\(line(location, max: 60)))"
+                    }
+                    return text
+                }
+        }
+        var out = ["<<<CALENDAR today+1", "Today:"]
+        let todayLines = lines(from: today, to: tomorrow)
+        out += todayLines.isEmpty ? ["(nothing)"] : todayLines
+        out.append("Tomorrow:")
+        let tomorrowLines = lines(from: tomorrow, to: dayAfter)
+        out += tomorrowLines.isEmpty ? ["(nothing)"] : tomorrowLines
+        out.append("CALENDAR>>>")
+        return out.joined(separator: "\n")
+    }
+
+    static func remindersBlock(_ items: [ReminderItem], now: Date, timeZone: TimeZone) -> String {
+        var cal = Calendar(identifier: .gregorian)
+        cal.timeZone = timeZone
+        var out = ["<<<REMINDERS open"]
+        let sorted = items.sorted { ($0.due ?? .distantFuture) < ($1.due ?? .distantFuture) }
+        for item in sorted.prefix(25) {
+            var text = "- \(line(item.title))"
+            if let due = item.due { text += " (\(dueText(due, now: now, cal: cal)))" }
+            out.append(text)
+        }
+        if items.isEmpty { out.append("(none)") }
+        out.append("REMINDERS>>>")
+        return out.joined(separator: "\n")
+    }
+
+    static func githubBlock(_ repos: [RepoStatus], now: Date) -> String {
+        var out = ["<<<GITHUB SteerMesh"]
+        for repo in repos {
+            var parts: [String] = []
+            let prs = repo.openPRs.prefix(3).map { "#\($0.number) \(line($0.title, max: 60))" }
+            let noun = repo.openPRCount == 1 ? "open PR" : "open PRs"
+            parts.append(prs.isEmpty ? "\(repo.openPRCount) \(noun)"
+                                     : "\(repo.openPRCount) \(noun) (\(prs.joined(separator: ", ")))")
+            if let sha = repo.lastMergeSHA, let at = repo.lastMergeAt {
+                parts.append("last merge \(line(String(sha.prefix(7)))) \(ago(at, now: now))")
+            }
+            switch repo.ci {
+            case .green: parts.append("CI green")
+            case .red: parts.append("CI red")
+            case .running: parts.append("CI running")
+            case .none: parts.append("no CI")
+            case .unknown: break
+            }
+            out.append("\(line(repo.name, max: 60)): \(parts.joined(separator: "; "))")
+        }
+        if repos.isEmpty { out.append("(no data)") }
+        out.append("GITHUB>>>")
+        return out.joined(separator: "\n")
+    }
+
+    // MARK: Formatting
+
+    static func hm(_ date: Date, _ cal: Calendar) -> String {
+        let c = cal.dateComponents([.hour, .minute], from: date)
+        return String(format: "%02d:%02d", c.hour ?? 0, c.minute ?? 0)
+    }
+
+    static func dueText(_ due: Date, now: Date, cal: Calendar) -> String {
+        let time = hm(due, cal)
+        if cal.isDate(due, inSameDayAs: now) {
+            return due < now ? "overdue, due today \(time)" : "due today \(time)"
+        }
+        if let tomorrow = cal.date(byAdding: .day, value: 1, to: now), cal.isDate(due, inSameDayAs: tomorrow) {
+            return "due tomorrow \(time)"
+        }
+        let c = cal.dateComponents([.year, .month, .day], from: due)
+        let day = String(format: "%04d-%02d-%02d", c.year ?? 0, c.month ?? 0, c.day ?? 0)
+        return due < now ? "overdue, due \(day) \(time)" : "due \(day) \(time)"
+    }
+
+    static func ago(_ date: Date, now: Date) -> String {
+        let seconds = max(0, now.timeIntervalSince(date))
+        switch seconds {
+        case ..<3600: return "\(max(1, Int(seconds / 60)))m ago"
+        case ..<(48 * 3600): return "\(Int(seconds / 3600))h ago"
+        default: return "\(Int(seconds / 86400))d ago"
+        }
+    }
+}

@@ -1,0 +1,851 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		036EB43E5EC49B1FD9169CFD /* AxonVoiceWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = F99F0C1ECF301EAE320AF2A3 /* AxonVoiceWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		0F20A8E2FB8D662A9D6408E0 /* ContextBuilder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 404E6B4BF17EAC97BA9EE16E /* ContextBuilder.swift */; };
+		1082482F38D96F5641B973CC /* MicButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = 933E170D69629BF715191F0E /* MicButton.swift */; };
+		29657237286683F1762616FC /* ContextIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 28B299B59FE46961942B7236 /* ContextIntent.swift */; };
+		2CD5D5C48B46DF6EF7CFE423 /* ActionPerformer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 36C103A6A0F9F136997BE17A /* ActionPerformer.swift */; };
+		32C7A240DB225342E525519E /* SecretStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88997B83A39651B2509345B9 /* SecretStore.swift */; };
+		39E508DC90C79E12FC7B23E0 /* MeshClientTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CBE1253D511D9CE1571DBA1E /* MeshClientTests.swift */; };
+		478946283628667DE335DD0A /* UITestSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = A68A6E3739AEC777992DCBFC /* UITestSupport.swift */; };
+		515504A3B62F6EB851D62BAC /* AudioSessionController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A61A13ABE986181F376BC1E /* AudioSessionController.swift */; };
+		5CB3C3E474BF7D857C750D1B /* AppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = DF3CCF73C41DC62DF9D97C00 /* AppModel.swift */; };
+		61B0B0D95B6AF63A7E3C00B5 /* ReplyValidatorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F5E709DDC7A9C699A9B40C7D /* ReplyValidatorTests.swift */; };
+		6297761B035F8600B9F87A8F /* GoldenFixtureTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BE81014622E452F9C3FC4BCD /* GoldenFixtureTests.swift */; };
+		64AC3B8DB44DDA1EDBB035C1 /* AskMeshIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 348627A985E8FD710B1C1B48 /* AskMeshIntent.swift */; };
+		661A17EE11EC2757ED5611C1 /* AppSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = AEBE31F138DB93A3C7A28F4B /* AppSettings.swift */; };
+		79E738E5E67E6765C8934484 /* SpeechListener.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7354B1893A83AECD93A2F251 /* SpeechListener.swift */; };
+		7DB659FF1C599D97D87B0E5A /* ActionGrid.swift in Sources */ = {isa = PBXBuildFile; fileRef = 972DD675AF02D26A0DF786F5 /* ActionGrid.swift */; };
+		8D71FA6B33CE9D2C96F42145 /* PAReply.swift in Sources */ = {isa = PBXBuildFile; fileRef = E0AD0D41B848D053D17581A9 /* PAReply.swift */; };
+		8E0BEAA18F6BF8DED68492C2 /* ContextBuilderTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F9452F674C4ABD628162D2F8 /* ContextBuilderTests.swift */; };
+		A9D81E813580EE9B6681CF57 /* ReplyValidator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 87526AD08FCB48933083464B /* ReplyValidator.swift */; };
+		AB6F86D17E8C8EEA3009896E /* ConversationHistory.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00BF0D55DD17F5198F00894 /* ConversationHistory.swift */; };
+		AC5E5BC15857310DA6013D2A /* EventKitProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 53D4A8BC74202F836FE253EA /* EventKitProvider.swift */; };
+		B984D42AB08F0F5838DB7E2C /* MainFlowUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5DA8420E0DA13FAB8884E5E3 /* MainFlowUITests.swift */; };
+		BCD3F178643FD22CD0955D3C /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AE4E68021C9C85A2AFC91169 /* SettingsView.swift */; };
+		BF9A8E0D636BA69B3AC0C86B /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A9EAD6CA3A7DF2B66DA578B5 /* HomeView.swift */; };
+		C11892E195E8C8A9AE16412F /* SpeechSpeaker.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6E01839982D2508A1EA05E70 /* SpeechSpeaker.swift */; };
+		C2C33570FA55BBC4F343FE8E /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = D2CC41D23905990EE2CA7DD5 /* Assets.xcassets */; };
+		C584DD52C14DC0DB9E8BE831 /* GitHubProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9F5B8A75207805C3B7B3C0ED /* GitHubProvider.swift */; };
+		E1777EA4571AD1265869F2B4 /* ISO8601Offset.swift in Sources */ = {isa = PBXBuildFile; fileRef = 059DE3E417386EDEDC782E4E /* ISO8601Offset.swift */; };
+		E5CDF3CEA8624CD98E0BDDC1 /* Sheets.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1672B5FE0EBEA5AD31ED3C71 /* Sheets.swift */; };
+		E6BD4B8FBD01B99D98FF8217 /* AxonVoiceWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 155A09C7B5D7F9A5AE89499C /* AxonVoiceWidget.swift */; };
+		E7EAFC2DF4F933CA38F3D1D9 /* ActionDescription.swift in Sources */ = {isa = PBXBuildFile; fileRef = 36200E728761EC1564071536 /* ActionDescription.swift */; };
+		E94B9B49C4B4C1960DD15437 /* AxonVoiceApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3A22E6D7A144854B66B30A10 /* AxonVoiceApp.swift */; };
+		EEA948C331EBCE94660B3C55 /* pa-reply-golden.json in Resources */ = {isa = PBXBuildFile; fileRef = BAF9757A08BA84EE5FDFC9D3 /* pa-reply-golden.json */; };
+		F63035AC63356DBA2EBDC43A /* MeshClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = A8E3C959CDF7DD47525BC56B /* MeshClient.swift */; };
+		FF8E71C48F3D75710CA0D46F /* ContextGatherer.swift in Sources */ = {isa = PBXBuildFile; fileRef = CD653693752A38D1807FE7D7 /* ContextGatherer.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		61450C811F28E622F592926D /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 2A4CD5B0544D6F232BAAED11 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = F2CC86DFD53ADBCDBAD0621E;
+			remoteInfo = AxonVoiceWidget;
+		};
+		81D161EA1A6672CB431EC83A /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 2A4CD5B0544D6F232BAAED11 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 434402A6997C78C44C5BC545;
+			remoteInfo = AxonVoice;
+		};
+		D191AA95AF2377F76842F928 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 2A4CD5B0544D6F232BAAED11 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 434402A6997C78C44C5BC545;
+			remoteInfo = AxonVoice;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		CF0F65A95EB875AA5FA935C5 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				036EB43E5EC49B1FD9169CFD /* AxonVoiceWidget.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		0098CE5548A5D34EB86AD912 /* AxonVoice.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = AxonVoice.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		059DE3E417386EDEDC782E4E /* ISO8601Offset.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ISO8601Offset.swift; sourceTree = "<group>"; };
+		155A09C7B5D7F9A5AE89499C /* AxonVoiceWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AxonVoiceWidget.swift; sourceTree = "<group>"; };
+		1672B5FE0EBEA5AD31ED3C71 /* Sheets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sheets.swift; sourceTree = "<group>"; };
+		22246527B62FC66AD8FD7EAE /* AxonVoiceUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = AxonVoiceUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		28B299B59FE46961942B7236 /* ContextIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContextIntent.swift; sourceTree = "<group>"; };
+		348627A985E8FD710B1C1B48 /* AskMeshIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AskMeshIntent.swift; sourceTree = "<group>"; };
+		36200E728761EC1564071536 /* ActionDescription.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActionDescription.swift; sourceTree = "<group>"; };
+		36C103A6A0F9F136997BE17A /* ActionPerformer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActionPerformer.swift; sourceTree = "<group>"; };
+		3A22E6D7A144854B66B30A10 /* AxonVoiceApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AxonVoiceApp.swift; sourceTree = "<group>"; };
+		404E6B4BF17EAC97BA9EE16E /* ContextBuilder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContextBuilder.swift; sourceTree = "<group>"; };
+		53D4A8BC74202F836FE253EA /* EventKitProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EventKitProvider.swift; sourceTree = "<group>"; };
+		5DA8420E0DA13FAB8884E5E3 /* MainFlowUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainFlowUITests.swift; sourceTree = "<group>"; };
+		6E01839982D2508A1EA05E70 /* SpeechSpeaker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpeechSpeaker.swift; sourceTree = "<group>"; };
+		7354B1893A83AECD93A2F251 /* SpeechListener.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpeechListener.swift; sourceTree = "<group>"; };
+		7A61A13ABE986181F376BC1E /* AudioSessionController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioSessionController.swift; sourceTree = "<group>"; };
+		87526AD08FCB48933083464B /* ReplyValidator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReplyValidator.swift; sourceTree = "<group>"; };
+		88997B83A39651B2509345B9 /* SecretStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SecretStore.swift; sourceTree = "<group>"; };
+		933E170D69629BF715191F0E /* MicButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MicButton.swift; sourceTree = "<group>"; };
+		972DD675AF02D26A0DF786F5 /* ActionGrid.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActionGrid.swift; sourceTree = "<group>"; };
+		9F5B8A75207805C3B7B3C0ED /* GitHubProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GitHubProvider.swift; sourceTree = "<group>"; };
+		A00BF0D55DD17F5198F00894 /* ConversationHistory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConversationHistory.swift; sourceTree = "<group>"; };
+		A68A6E3739AEC777992DCBFC /* UITestSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UITestSupport.swift; sourceTree = "<group>"; };
+		A8E3C959CDF7DD47525BC56B /* MeshClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeshClient.swift; sourceTree = "<group>"; };
+		A9EAD6CA3A7DF2B66DA578B5 /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
+		AE4E68021C9C85A2AFC91169 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		AEBE31F138DB93A3C7A28F4B /* AppSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppSettings.swift; sourceTree = "<group>"; };
+		BAF9757A08BA84EE5FDFC9D3 /* pa-reply-golden.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "pa-reply-golden.json"; sourceTree = "<group>"; };
+		BE81014622E452F9C3FC4BCD /* GoldenFixtureTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GoldenFixtureTests.swift; sourceTree = "<group>"; };
+		C4213CF9573BB58E5B664E2C /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		CBE1253D511D9CE1571DBA1E /* MeshClientTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeshClientTests.swift; sourceTree = "<group>"; };
+		CD653693752A38D1807FE7D7 /* ContextGatherer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContextGatherer.swift; sourceTree = "<group>"; };
+		D2CC41D23905990EE2CA7DD5 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		DAF4B1797499C7B86DA16904 /* AxonVoiceTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = AxonVoiceTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		DF3CCF73C41DC62DF9D97C00 /* AppModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppModel.swift; sourceTree = "<group>"; };
+		E0AD0D41B848D053D17581A9 /* PAReply.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PAReply.swift; sourceTree = "<group>"; };
+		EBADB4CE00FF57BDDD6D9837 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		F5E709DDC7A9C699A9B40C7D /* ReplyValidatorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReplyValidatorTests.swift; sourceTree = "<group>"; };
+		F9452F674C4ABD628162D2F8 /* ContextBuilderTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContextBuilderTests.swift; sourceTree = "<group>"; };
+		F99F0C1ECF301EAE320AF2A3 /* AxonVoiceWidget.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = AxonVoiceWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		049A895DAF3C3A94B1DE0A96 /* Fixtures */ = {
+			isa = PBXGroup;
+			children = (
+				BAF9757A08BA84EE5FDFC9D3 /* pa-reply-golden.json */,
+			);
+			path = Fixtures;
+			sourceTree = "<group>";
+		};
+		055DD76239445614B68DDF3B /* AxonVoice */ = {
+			isa = PBXGroup;
+			children = (
+				D792873C6AE5E6E80D3B22C8 /* Actions */,
+				E9995619394B422CE44B1E57 /* App */,
+				6463C93AEC264329EAA1091E /* Context */,
+				7F970879A56F750EEC0D1C87 /* Core */,
+				9A8086E506156DEF40F9D623 /* Intents */,
+				A99CB4EC2819087CD63570E7 /* Resources */,
+				30925F099A20BF515BCEF592 /* Speech */,
+				7B6A0EBB3FBEE2CCD13C7D1D /* Support */,
+				E147A5A0B2A41B7927D0BB52 /* UI */,
+			);
+			path = AxonVoice;
+			sourceTree = "<group>";
+		};
+		30925F099A20BF515BCEF592 /* Speech */ = {
+			isa = PBXGroup;
+			children = (
+				7A61A13ABE986181F376BC1E /* AudioSessionController.swift */,
+				7354B1893A83AECD93A2F251 /* SpeechListener.swift */,
+				6E01839982D2508A1EA05E70 /* SpeechSpeaker.swift */,
+			);
+			path = Speech;
+			sourceTree = "<group>";
+		};
+		31BAD7AD1FEF556953D0F2FA /* AxonVoiceWidget */ = {
+			isa = PBXGroup;
+			children = (
+				155A09C7B5D7F9A5AE89499C /* AxonVoiceWidget.swift */,
+				C4213CF9573BB58E5B664E2C /* Info.plist */,
+			);
+			path = AxonVoiceWidget;
+			sourceTree = "<group>";
+		};
+		39D3B4899D85AFB1489D1E52 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				0098CE5548A5D34EB86AD912 /* AxonVoice.app */,
+				DAF4B1797499C7B86DA16904 /* AxonVoiceTests.xctest */,
+				22246527B62FC66AD8FD7EAE /* AxonVoiceUITests.xctest */,
+				F99F0C1ECF301EAE320AF2A3 /* AxonVoiceWidget.appex */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		6463C93AEC264329EAA1091E /* Context */ = {
+			isa = PBXGroup;
+			children = (
+				CD653693752A38D1807FE7D7 /* ContextGatherer.swift */,
+				53D4A8BC74202F836FE253EA /* EventKitProvider.swift */,
+				9F5B8A75207805C3B7B3C0ED /* GitHubProvider.swift */,
+			);
+			path = Context;
+			sourceTree = "<group>";
+		};
+		7B6A0EBB3FBEE2CCD13C7D1D /* Support */ = {
+			isa = PBXGroup;
+			children = (
+				AEBE31F138DB93A3C7A28F4B /* AppSettings.swift */,
+				88997B83A39651B2509345B9 /* SecretStore.swift */,
+			);
+			path = Support;
+			sourceTree = "<group>";
+		};
+		7F970879A56F750EEC0D1C87 /* Core */ = {
+			isa = PBXGroup;
+			children = (
+				36200E728761EC1564071536 /* ActionDescription.swift */,
+				404E6B4BF17EAC97BA9EE16E /* ContextBuilder.swift */,
+				28B299B59FE46961942B7236 /* ContextIntent.swift */,
+				A00BF0D55DD17F5198F00894 /* ConversationHistory.swift */,
+				059DE3E417386EDEDC782E4E /* ISO8601Offset.swift */,
+				A8E3C959CDF7DD47525BC56B /* MeshClient.swift */,
+				E0AD0D41B848D053D17581A9 /* PAReply.swift */,
+				87526AD08FCB48933083464B /* ReplyValidator.swift */,
+			);
+			path = Core;
+			sourceTree = "<group>";
+		};
+		9A8086E506156DEF40F9D623 /* Intents */ = {
+			isa = PBXGroup;
+			children = (
+				348627A985E8FD710B1C1B48 /* AskMeshIntent.swift */,
+			);
+			path = Intents;
+			sourceTree = "<group>";
+		};
+		A99CB4EC2819087CD63570E7 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				D2CC41D23905990EE2CA7DD5 /* Assets.xcassets */,
+				EBADB4CE00FF57BDDD6D9837 /* Info.plist */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		B105833F0A7E8422BED892AD /* AxonVoiceTests */ = {
+			isa = PBXGroup;
+			children = (
+				F9452F674C4ABD628162D2F8 /* ContextBuilderTests.swift */,
+				BE81014622E452F9C3FC4BCD /* GoldenFixtureTests.swift */,
+				CBE1253D511D9CE1571DBA1E /* MeshClientTests.swift */,
+				F5E709DDC7A9C699A9B40C7D /* ReplyValidatorTests.swift */,
+				049A895DAF3C3A94B1DE0A96 /* Fixtures */,
+			);
+			path = AxonVoiceTests;
+			sourceTree = "<group>";
+		};
+		CD4EA0C495C11064EDC4BBD4 /* AxonVoiceUITests */ = {
+			isa = PBXGroup;
+			children = (
+				5DA8420E0DA13FAB8884E5E3 /* MainFlowUITests.swift */,
+			);
+			path = AxonVoiceUITests;
+			sourceTree = "<group>";
+		};
+		D792873C6AE5E6E80D3B22C8 /* Actions */ = {
+			isa = PBXGroup;
+			children = (
+				36C103A6A0F9F136997BE17A /* ActionPerformer.swift */,
+			);
+			path = Actions;
+			sourceTree = "<group>";
+		};
+		E147A5A0B2A41B7927D0BB52 /* UI */ = {
+			isa = PBXGroup;
+			children = (
+				972DD675AF02D26A0DF786F5 /* ActionGrid.swift */,
+				A9EAD6CA3A7DF2B66DA578B5 /* HomeView.swift */,
+				933E170D69629BF715191F0E /* MicButton.swift */,
+				AE4E68021C9C85A2AFC91169 /* SettingsView.swift */,
+				1672B5FE0EBEA5AD31ED3C71 /* Sheets.swift */,
+			);
+			path = UI;
+			sourceTree = "<group>";
+		};
+		E9995619394B422CE44B1E57 /* App */ = {
+			isa = PBXGroup;
+			children = (
+				DF3CCF73C41DC62DF9D97C00 /* AppModel.swift */,
+				3A22E6D7A144854B66B30A10 /* AxonVoiceApp.swift */,
+				A68A6E3739AEC777992DCBFC /* UITestSupport.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		F1998B3D74AD62F7AB89AF8A = {
+			isa = PBXGroup;
+			children = (
+				055DD76239445614B68DDF3B /* AxonVoice */,
+				B105833F0A7E8422BED892AD /* AxonVoiceTests */,
+				CD4EA0C495C11064EDC4BBD4 /* AxonVoiceUITests */,
+				31BAD7AD1FEF556953D0F2FA /* AxonVoiceWidget */,
+				39D3B4899D85AFB1489D1E52 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		2A8E108C57DD8F31B2F8AF6B /* AxonVoiceTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = EE7C3A88798003B2E9ECF96F /* Build configuration list for PBXNativeTarget "AxonVoiceTests" */;
+			buildPhases = (
+				9958051510F1FE5FBE6A8F41 /* Sources */,
+				CD07D71221C58B76B75DF120 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				AB467B99DC585A6D6F74A157 /* PBXTargetDependency */,
+			);
+			name = AxonVoiceTests;
+			packageProductDependencies = (
+			);
+			productName = AxonVoiceTests;
+			productReference = DAF4B1797499C7B86DA16904 /* AxonVoiceTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		434402A6997C78C44C5BC545 /* AxonVoice */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = F27DAD25DB44BCE658FCD1C0 /* Build configuration list for PBXNativeTarget "AxonVoice" */;
+			buildPhases = (
+				E7E9369D7B2E2E965B349BF3 /* Sources */,
+				8E145B38205AA347B085F7BC /* Resources */,
+				CF0F65A95EB875AA5FA935C5 /* Embed Foundation Extensions */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				BBCD822F77038C4D3707DC08 /* PBXTargetDependency */,
+			);
+			name = AxonVoice;
+			packageProductDependencies = (
+			);
+			productName = AxonVoice;
+			productReference = 0098CE5548A5D34EB86AD912 /* AxonVoice.app */;
+			productType = "com.apple.product-type.application";
+		};
+		F14A357AFFF5860B834272BE /* AxonVoiceUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = D995DCC722EF5B21328001BF /* Build configuration list for PBXNativeTarget "AxonVoiceUITests" */;
+			buildPhases = (
+				233AB70475403B06A4A560B8 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				3107281E1C5392F27CBC16C6 /* PBXTargetDependency */,
+			);
+			name = AxonVoiceUITests;
+			packageProductDependencies = (
+			);
+			productName = AxonVoiceUITests;
+			productReference = 22246527B62FC66AD8FD7EAE /* AxonVoiceUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+		F2CC86DFD53ADBCDBAD0621E /* AxonVoiceWidget */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 51B557FD41080DF497450ECD /* Build configuration list for PBXNativeTarget "AxonVoiceWidget" */;
+			buildPhases = (
+				7906284955924066AF5C2DAE /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = AxonVoiceWidget;
+			packageProductDependencies = (
+			);
+			productName = AxonVoiceWidget;
+			productReference = F99F0C1ECF301EAE320AF2A3 /* AxonVoiceWidget.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		2A4CD5B0544D6F232BAAED11 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1430;
+				TargetAttributes = {
+					2A8E108C57DD8F31B2F8AF6B = {
+						DevelopmentTeam = 647LMXX4U7;
+						ProvisioningStyle = Automatic;
+					};
+					434402A6997C78C44C5BC545 = {
+						DevelopmentTeam = 647LMXX4U7;
+						ProvisioningStyle = Automatic;
+					};
+					F14A357AFFF5860B834272BE = {
+						DevelopmentTeam = 647LMXX4U7;
+						ProvisioningStyle = Automatic;
+						TestTargetID = 434402A6997C78C44C5BC545;
+					};
+					F2CC86DFD53ADBCDBAD0621E = {
+						DevelopmentTeam = 647LMXX4U7;
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = 9310294E5A5512EE1A2F3F16 /* Build configuration list for PBXProject "AxonVoice" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = F1998B3D74AD62F7AB89AF8A;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 39D3B4899D85AFB1489D1E52 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				434402A6997C78C44C5BC545 /* AxonVoice */,
+				F2CC86DFD53ADBCDBAD0621E /* AxonVoiceWidget */,
+				2A8E108C57DD8F31B2F8AF6B /* AxonVoiceTests */,
+				F14A357AFFF5860B834272BE /* AxonVoiceUITests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		8E145B38205AA347B085F7BC /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				C2C33570FA55BBC4F343FE8E /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		CD07D71221C58B76B75DF120 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				EEA948C331EBCE94660B3C55 /* pa-reply-golden.json in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		233AB70475403B06A4A560B8 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B984D42AB08F0F5838DB7E2C /* MainFlowUITests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		7906284955924066AF5C2DAE /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				E6BD4B8FBD01B99D98FF8217 /* AxonVoiceWidget.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		9958051510F1FE5FBE6A8F41 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				8E0BEAA18F6BF8DED68492C2 /* ContextBuilderTests.swift in Sources */,
+				6297761B035F8600B9F87A8F /* GoldenFixtureTests.swift in Sources */,
+				39E508DC90C79E12FC7B23E0 /* MeshClientTests.swift in Sources */,
+				61B0B0D95B6AF63A7E3C00B5 /* ReplyValidatorTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		E7E9369D7B2E2E965B349BF3 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				E7EAFC2DF4F933CA38F3D1D9 /* ActionDescription.swift in Sources */,
+				7DB659FF1C599D97D87B0E5A /* ActionGrid.swift in Sources */,
+				2CD5D5C48B46DF6EF7CFE423 /* ActionPerformer.swift in Sources */,
+				5CB3C3E474BF7D857C750D1B /* AppModel.swift in Sources */,
+				661A17EE11EC2757ED5611C1 /* AppSettings.swift in Sources */,
+				64AC3B8DB44DDA1EDBB035C1 /* AskMeshIntent.swift in Sources */,
+				515504A3B62F6EB851D62BAC /* AudioSessionController.swift in Sources */,
+				E94B9B49C4B4C1960DD15437 /* AxonVoiceApp.swift in Sources */,
+				0F20A8E2FB8D662A9D6408E0 /* ContextBuilder.swift in Sources */,
+				FF8E71C48F3D75710CA0D46F /* ContextGatherer.swift in Sources */,
+				29657237286683F1762616FC /* ContextIntent.swift in Sources */,
+				AB6F86D17E8C8EEA3009896E /* ConversationHistory.swift in Sources */,
+				AC5E5BC15857310DA6013D2A /* EventKitProvider.swift in Sources */,
+				C584DD52C14DC0DB9E8BE831 /* GitHubProvider.swift in Sources */,
+				BF9A8E0D636BA69B3AC0C86B /* HomeView.swift in Sources */,
+				E1777EA4571AD1265869F2B4 /* ISO8601Offset.swift in Sources */,
+				F63035AC63356DBA2EBDC43A /* MeshClient.swift in Sources */,
+				1082482F38D96F5641B973CC /* MicButton.swift in Sources */,
+				8D71FA6B33CE9D2C96F42145 /* PAReply.swift in Sources */,
+				A9D81E813580EE9B6681CF57 /* ReplyValidator.swift in Sources */,
+				32C7A240DB225342E525519E /* SecretStore.swift in Sources */,
+				BCD3F178643FD22CD0955D3C /* SettingsView.swift in Sources */,
+				E5CDF3CEA8624CD98E0BDDC1 /* Sheets.swift in Sources */,
+				79E738E5E67E6765C8934484 /* SpeechListener.swift in Sources */,
+				C11892E195E8C8A9AE16412F /* SpeechSpeaker.swift in Sources */,
+				478946283628667DE335DD0A /* UITestSupport.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		3107281E1C5392F27CBC16C6 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 434402A6997C78C44C5BC545 /* AxonVoice */;
+			targetProxy = 81D161EA1A6672CB431EC83A /* PBXContainerItemProxy */;
+		};
+		AB467B99DC585A6D6F74A157 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 434402A6997C78C44C5BC545 /* AxonVoice */;
+			targetProxy = D191AA95AF2377F76842F928 /* PBXContainerItemProxy */;
+		};
+		BBCD822F77038C4D3707DC08 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = F2CC86DFD53ADBCDBAD0621E /* AxonVoiceWidget */;
+			targetProxy = 61450C811F28E622F592926D /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		001EF124F8AE585ACF083E17 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = AxonVoice/Resources/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.brainbreaking.axon.voice;
+				PRODUCT_NAME = AxonVoice;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		099059F1A028956C7DC3CBB1 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.brainbreaking.axon.voice.tests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/AxonVoice.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/AxonVoice";
+			};
+			name = Release;
+		};
+		217A2407C7201A19EEEF1109 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.brainbreaking.axon.voice.uitests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = AxonVoice;
+			};
+			name = Debug;
+		};
+		2896FB01F66A4CB21FA69748 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = AxonVoiceWidget/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.brainbreaking.axon.voice.widget;
+				PRODUCT_NAME = AxonVoiceWidget;
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		8448153739861502324A3A0D /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = 647LMXX4U7;
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				MARKETING_VERSION = 0.1.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_APPROACHABLE_CONCURRENCY = NO;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		93FE1AA4755252C31DEE1FA4 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.brainbreaking.axon.voice.tests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/AxonVoice.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/AxonVoice";
+			};
+			name = Debug;
+		};
+		9FD0062AC81C691FEE80DA2B /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = AxonVoice/Resources/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.brainbreaking.axon.voice;
+				PRODUCT_NAME = AxonVoice;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		B292BAE60967FB403F92738B /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.brainbreaking.axon.voice.uitests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = AxonVoice;
+			};
+			name = Release;
+		};
+		F5922DD3C5EA4735B2C06ED5 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = 647LMXX4U7;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				MARKETING_VERSION = 0.1.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_APPROACHABLE_CONCURRENCY = NO;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		FC3D4A56A99FD6974ADAB149 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = AxonVoiceWidget/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.brainbreaking.axon.voice.widget;
+				PRODUCT_NAME = AxonVoiceWidget;
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		51B557FD41080DF497450ECD /* Build configuration list for PBXNativeTarget "AxonVoiceWidget" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				FC3D4A56A99FD6974ADAB149 /* Debug */,
+				2896FB01F66A4CB21FA69748 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		9310294E5A5512EE1A2F3F16 /* Build configuration list for PBXProject "AxonVoice" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				F5922DD3C5EA4735B2C06ED5 /* Debug */,
+				8448153739861502324A3A0D /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		D995DCC722EF5B21328001BF /* Build configuration list for PBXNativeTarget "AxonVoiceUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				217A2407C7201A19EEEF1109 /* Debug */,
+				B292BAE60967FB403F92738B /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		EE7C3A88798003B2E9ECF96F /* Build configuration list for PBXNativeTarget "AxonVoiceTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				93FE1AA4755252C31DEE1FA4 /* Debug */,
+				099059F1A028956C7DC3CBB1 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		F27DAD25DB44BCE658FCD1C0 /* Build configuration list for PBXNativeTarget "AxonVoice" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				9FD0062AC81C691FEE80DA2B /* Debug */,
+				001EF124F8AE585ACF083E17 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 2A4CD5B0544D6F232BAAED11 /* Project object */;
+}
