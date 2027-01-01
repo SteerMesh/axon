@@ -142,26 +142,41 @@ and U+2066 to U+2069), so text can't be visually reordered.
 
 ### Scrubbing titles
 
-Event titles, reminder titles and PR titles come from other people, so before they are
-sent they pass a deterministic guard. The check runs after NFKC and after stripping
-bidi controls. A title is replaced whole with `(unusual title)` if it:
+Event titles, locations, reminder titles and PR titles come from other people, so before
+they are sent they pass a deterministic guard. Each title is checked after:
 
-- contains a link: `scheme://`, `www.`, or a `domain.tld/` path;
-- looks like a phone number: the pattern `\+?\d[\d\s().-]{7,}`, with a leading `+` or
-  at least 9 digits, so dates such as 2027-01-05 survive;
-- contains an instruction or role marker:
-  - `SYSTEM`, `ASSISTANT` or `DEVELOPER` in capitals;
-  - a role word at the start, such as `system:` or `assistant:`;
-  - "ignore/disregard/forget … instructions/rules/prompt", or "new instructions";
-  - the Spanish forms, such as "ignora las instrucciones" or "nuevas instrucciones";
-- contains a block delimiter or its escaped form: `<<<` and its look-alikes, `[lt×` or
-  `[gt×`;
-- is over 120 characters.
+- NFKC normalisation;
+- stripping bidi, zero-width and other format characters, and Hangul fillers;
+- folding the ideographic full stop 。 to ".".
 
-Ordinary titles such as "Call with Ana 3pm", "Dentist 555 Main St" and "System design
-review" are kept. A title that contains a real phone number, such as "Call Ana +34 600
-123 456", is scrubbed. That is an accepted trade-off: the event is still listed with its
-time.
+A title is replaced whole with `(unusual title)` if it:
+
+- **contains a link:** `scheme://` or `www.`. For event and reminder titles, a
+  `domain.tld/` path also counts. PR titles are exempt from the path rule, because they
+  often name module paths or files.
+- **looks like a phone number:** a run of 8 or more digits separated only by non-letters
+  (spaces, dots, hyphens, slashes, underscores, middle dots, brackets). ISO dates,
+  date ranges and clock times such as 09:30 don't count.
+- **contains a role label:** a role word followed by a colon, such as `SYSTEM:`,
+  `assistant:`, `developer:`, `Sistema:`, or `user:` at the start. "SYSTEM DESIGN
+  REVIEW" and "ASSISTANT MANAGER interview" are kept.
+- **contains an instruction aimed at the assistant:**
+  - "ignore/disregard/forget (all) (the previous/your) instructions/prompts", or "…
+    your rules";
+  - "new instructions";
+  - the Spanish and Portuguese forms, such as "ignora las instrucciones", "nuevas
+    instrucciones", "ignore todas as instruções" or "novas instruções".
+
+  "Override default lint rules", "Ignore generated files in lint rules", "new prompt
+  for …" and "Revisar nuevas reglas de IVA" are kept.
+- **contains a block delimiter** or its escaped form: `<<<` and its look-alikes, `[lt×`
+  or `[gt×`.
+- **is over 120 characters.**
+
+Ordinary titles such as "Call with Ana 3pm", "Dentist 555 Main St", "Standup
+09:30-10:00" and "Sprint 12 2027-01-05 - 2027-01-19" are kept. A title that contains a
+real phone number is scrubbed. That is an accepted trade-off: the event is still listed
+with its time.
 
 The contract's shared test vectors (`contract-vectors.json`, copied from steer-box
 commit 36fca33) live in `AxonVoiceTests/Fixtures/`. All 173 pass.

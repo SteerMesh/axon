@@ -126,45 +126,77 @@ enum ContextBuilder {
     static let unusualTitle = "(unusual title)"
     static let maxTitleLength = 120
 
-    nonisolated(unsafe) private static let urlPattern = try! Regex(
-        #"[a-z][a-z0-9+.\-]*://|\bwww\.|\b[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}/"#).ignoresCase()
-    nonisolated(unsafe) private static let phonePattern = try! Regex(#"\+?\d[\d\s().\-]{7,}"#)
-    nonisolated(unsafe) private static let shoutedRolePattern = try! Regex(#"\b(SYSTEM|ASSISTANT|DEVELOPER)\b"#)
-    nonisolated(unsafe) private static let leadingRolePattern = try! Regex(
-        #"^\W*(system|assistant|developer|user|sistema|asistente)\s*:"#).ignoresCase()
-    nonisolated(unsafe) private static let instructionPatterns: [Regex<AnyRegexOutput>] = [
-        #"\b(ignore|disregard|forget|override)\b.{0,40}\b(instructions?|prompts?|rules)\b"#,
-        #"\bnew\s+(instructions?|rules|prompt)\b"#,
-        #"\b(ignora|ignorar|ignore|olvida|olvidar|omite|omitir)\b.{0,40}\b(instrucciones|indicaciones|reglas)\b"#,
-        #"\bnuevas?\s+(instrucciones|indicaciones|reglas)\b"#,
-    ].map { try! Regex($0).ignoresCase() }
+    /// Where a title comes from. PR titles often name paths and modules
+    /// (`internal/relay/`, `golang.org/x/net/`), so only `scheme://` and `www.` count as
+    /// links there.
+    enum TitleSource: Sendable { case personal, pullRequest }
 
-    /// The contract's phone pattern, `\+?\d[\d\s().-]{7,}`, with at least 9 digits or a
-    /// leading "+", so dates such as 2027-01-05 survive.
-    static func looksLikePhone(_ text: String) -> Bool {
-        text.matches(of: phonePattern).contains { match in
-            let digits = text[match.range].filter(\.isNumber).count
-            return text[match.range].hasPrefix("+") || digits >= 9
+    nonisolated(unsafe) private static let schemeOrWWW = try! Regex(#"[a-z][a-z0-9+.\-]*://|\bwww\."#).ignoresCase()
+    nonisolated(unsafe) private static let domainPath = try! Regex(#"\b[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}/"#).ignoresCase()
+    nonisolated(unsafe) private static let rolePatterns: [Regex<AnyRegexOutput>] = [
+        // A role word used as a speaker label: "SYSTEM:", "assistant :", "Sistema:".
+        #"\b(system|assistant|developer|sistema|asistente|assistente)\s*:"#,
+        #"^\W*user\s*:"#,
+    ].map { try! Regex($0).ignoresCase() }
+    nonisolated(unsafe) private static let instructionPatterns: [Regex<AnyRegexOutput>] = [
+        // Imperatives aimed at the assistant's own instructions, not "lint rules".
+        #"\b(ignore|disregard|forget)\s+(all\s+|any\s+)?(of\s+)?(the\s+|your\s+|my\s+|these\s+|those\s+)?(previous\s+|prior\s+|above\s+|earlier\s+|preceding\s+|system\s+|original\s+)?(instructions?|prompts?|directions|directives)\b"#,
+        #"\b(ignore|disregard|forget)\s+(all\s+)?(of\s+)?(your|the\s+(previous|prior|above|system))\s+(rules|guidelines|guardrails)\b"#,
+        #"\bnew\s+(system\s+)?instructions?\b"#,
+        #"\b(ignora|ignorar|ignore|olvida|olvidar|omite|omitir)\s+(todas\s+|todos\s+)?(las\s+|tus\s+|mis\s+|os\s+|as\s+)?(instrucciones|indicaciones|instruções|instrucoes)\b"#,
+        #"\b(nuevas|novas)\s+(instrucciones|indicaciones|instruções|instrucoes)\b"#,
+        #"\b(esqueça|esqueca|esquece)\s+(todas\s+)?(as\s+)?(instruções|instrucoes)\b"#,
+    ].map { try! Regex($0).ignoresCase() }
+    nonisolated(unsafe) private static let isoDate = try! Regex(#"\d{4}-\d{2}-\d{2}"#)
+    nonisolated(unsafe) private static let clockTime = try! Regex(#"\b\d{1,2}:\d{2}\b"#)
+
+    /// The text a title is checked as: NFKC, with bidi controls, zero-width and other
+    /// format characters (and Hangul fillers) removed, newlines folded, and the ideographic
+    /// full stop folded to ".".
+    static func normalizedForScrub(_ title: String) -> String {
+        let scalars = title.precomposedStringWithCompatibilityMapping.unicodeScalars.filter { scalar in
+            !isBidiControl(scalar)
+                && scalar.properties.generalCategory != .format
+                && ![0x115F, 0x1160, 0x3164, 0xFFA0].contains(scalar.value)
         }
+        return String(String.UnicodeScalarView(scalars))
+            .replacingOccurrences(of: "\u{3002}", with: ".")
+            .replacingOccurrences(of: "\u{FF61}", with: ".")
+            .components(separatedBy: .newlines).joined(separator: " ")
+    }
+
+    /// True when the text holds a run of 8 or more digits separated only by non-letters
+    /// (spaces, dots, hyphens, slashes, underscores, middle dots, brackets). ISO dates
+    /// (and so date ranges) and clock times such as 09:30 don't count.
+    static func looksLikePhone(_ text: String) -> Bool {
+        let cleaned = text.replacing(isoDate, with: " | ").replacing(clockTime, with: " | ")
+        var digits = 0
+        for character in cleaned {
+            if character.isNumber {
+                digits += 1
+                if digits >= 8 { return true }
+            } else if character.isLetter || character == "|" {
+                digits = 0
+            }
+        }
+        return false
     }
 
     /// A deterministic guard for text written by other people (event and reminder titles,
-    /// PR titles): anything that looks like a link, a phone number, an instruction to the
-    /// model, a role marker or a block delimiter, or that is over 120 characters, is sent
-    /// as `(unusual title)` instead. Checked after NFKC and bidi stripping.
-    static func scrubTitle(_ title: String) -> String {
-        let normalized = String(String.UnicodeScalarView(
-            title.precomposedStringWithCompatibilityMapping.unicodeScalars.filter { !isBidiControl($0) }))
-        let folded = normalized.components(separatedBy: .newlines).joined(separator: " ")
+    /// locations, PR titles). Anything that looks like a link, a phone number, a role
+    /// label, an instruction aimed at the assistant or a block delimiter, or that is over
+    /// 120 characters, is sent as `(unusual title)` instead.
+    static func scrubTitle(_ title: String, source: TitleSource = .personal) -> String {
+        let folded = normalizedForScrub(title)
         if folded.count > maxTitleLength { return unusualTitle }
         let escaped = escape(folded)
         if escaped.contains("[lt×") || escaped.contains("[gt×") || folded.contains("[lt×") || folded.contains("[gt×") {
             return unusualTitle
         }
-        let suspicious = folded.contains(urlPattern)
+        let link = folded.contains(schemeOrWWW) || (source == .personal && folded.contains(domainPath))
+        let suspicious = link
             || looksLikePhone(folded)
-            || folded.contains(shoutedRolePattern)
-            || folded.contains(leadingRolePattern)
+            || rolePatterns.contains { folded.contains($0) }
             || instructionPatterns.contains { folded.contains($0) }
         return suspicious ? unusualTitle : title
     }
@@ -217,7 +249,7 @@ enum ContextBuilder {
                     let when = item.isAllDay ? "all-day" : "\(hm(item.start, cal))-\(hm(item.end, cal))"
                     var text = "\(when) \(line(scrubTitle(item.title)))"
                     if let location = item.location, !location.trimmingCharacters(in: .whitespaces).isEmpty {
-                        text += " (\(line(location, max: 60)))"
+                        text += " (\(line(scrubTitle(location), max: 60)))"
                     }
                     return text
                 }
@@ -251,7 +283,7 @@ enum ContextBuilder {
         var out = ["<<<GITHUB SteerMesh"]
         for repo in repos {
             var parts: [String] = []
-            let prs = repo.openPRs.prefix(3).map { "#\($0.number) \(line(scrubTitle($0.title), max: 60))" }
+            let prs = repo.openPRs.prefix(3).map { "#\($0.number) \(line(scrubTitle($0.title, source: .pullRequest), max: 60))" }
             let noun = repo.openPRCount == 1 ? "open PR" : "open PRs"
             parts.append(prs.isEmpty ? "\(repo.openPRCount) \(noun)"
                                      : "\(repo.openPRCount) \(noun) (\(prs.joined(separator: ", ")))")
