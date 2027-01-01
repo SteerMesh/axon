@@ -176,7 +176,8 @@ struct AppModelTests {
         #expect(h.model.liveTranscript == "what's on my plate")
 
         h.model.micToggle()   // send
-        await eventually { h.model.phase == .speaking }
+        // `.speaking` is set before the speak task calls the speaker, so wait for both.
+        await eventually { h.model.phase == .speaking && h.speaker.spoken.count == 1 }
         #expect(h.client.calls == 1)
         #expect(h.speaker.spoken == ["You're free after three."])
         #expect(h.model.historyCount == 2)
@@ -362,7 +363,7 @@ struct AppModelTests {
     @Test func invalidReplySpeaksTheFallbackAndKeepsNoHistory() async {
         let h = Harness(client: FakeClient(reply: "Done! I added it."))
         h.model.send("add milk")
-        await eventually { h.model.phase == .speaking }
+        await eventually { h.model.phase == .speaking && h.speaker.spoken.count == 1 }
         #expect(h.speaker.spoken == [PAReply.fallbackSentence])
         #expect(h.model.reply?.actions.isEmpty == true)
         #expect(h.model.historyCount == 0)
