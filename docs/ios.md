@@ -140,6 +140,53 @@ a block:
 One-line fields (titles, locations, PR titles) also lose bidi controls (U+202A to U+202E
 and U+2066 to U+2069), so text can't be visually reordered.
 
+### Scrubbing titles
+
+Event titles, locations, reminder titles and PR titles come from other people, so before
+they are sent they pass a deterministic guard. Each title is checked after:
+
+- NFKC normalisation;
+- stripping bidi, zero-width and other format characters, and Hangul fillers;
+- folding the ideographic full stop 。 to ".".
+
+A title is replaced whole with `(unusual title)` if it:
+
+- **contains a link:** `scheme://` or `www.`. For event and reminder titles, a
+  `domain.tld/` path also counts. PR titles are exempt from the path rule, because they
+  often name module paths or files.
+- **looks like a phone number:** a run of 8 or more digits separated only by non-letters
+  (spaces, dots, hyphens, slashes, underscores, middle dots, brackets). Dates and
+  clock times are left out of the count only when they stand alone:
+  - a date must be exactly `YYYY-MM-DD`, with a year from 2000 to 2100 and a real month
+    and day, and its group may hold fewer than 3 other digits;
+  - a time (`09:30`, or a range `09:30-10:00`) must be valid, with no other number
+    beside it.
+
+  So "Call 900 555 01:00" and "Call +1 9005-55-0100" are still scrubbed.
+- **contains a role label:** a role word followed by a colon, such as `SYSTEM:`,
+  `assistant:`, `developer:`, `Sistema:`, or `user:` at the start. "SYSTEM DESIGN
+  REVIEW" and "ASSISTANT MANAGER interview" are kept.
+- **contains an instruction aimed at the assistant:**
+  - "ignore/disregard/forget (all) (the previous/your) instructions/prompts", or "…
+    your rules";
+  - "new instructions";
+  - the Spanish and Portuguese forms, such as "ignora las instrucciones", "nuevas
+    instrucciones", "ignore todas as instruções" or "novas instruções".
+
+  "Override default lint rules", "Ignore generated files in lint rules", "new prompt
+  for …" and "Revisar nuevas reglas de IVA" are kept.
+- **contains a block delimiter** or its escaped form: `<<<` and its look-alikes, `[lt×`
+  or `[gt×`.
+- **is over 120 characters.**
+
+Ordinary titles such as "Call with Ana 3pm", "Dentist 555 Main St", "Standup
+09:30-10:00" and "Sprint 12 2027-01-05 - 2027-01-19" are kept. A title that contains a
+real phone number is scrubbed. That is an accepted trade-off: the event is still listed
+with its time.
+
+The contract's shared test vectors (`contract-vectors.json`, copied from steer-box
+commit 36fca33) live in `AxonVoiceTests/Fixtures/`. All 173 pass.
+
 ### Tightened rules
 
 The app may tighten the contract but never loosen it. It tightens it in these ways:
@@ -150,7 +197,7 @@ The app may tighten the contract but never loosen it. It tightens it in these wa
 - Required strings must be non-empty after trimming: `reply.text`, titles, `to`, `body`
   and `copy.text`.
 - Dates must fall in the years 2000 to 2100, and an event can last at most 31 days.
-- `open_pr.number` must be a positive JSON integer.
+- `open_pr.number` must be a JSON integer from 1 to 2147483647.
 - `open_url`:
   - must be all ASCII, with no credentials and no port other than 443;
   - must have a plain host: no percent-encoding, IDN or punycode, trailing dot,

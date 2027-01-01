@@ -1,0 +1,867 @@
+[
+ {
+  "name": "baseline",
+  "reply": "```pa-reply\n{\"say\": \"hi\"}\n```",
+  "valid": true
+ },
+ {
+  "name": "close4",
+  "reply": "```pa-reply\n{\"say\": \"hi\"}\n````",
+  "valid": false
+ },
+ {
+  "name": "close3_sameline",
+  "reply": "```pa-reply\n{\"say\": \"hi\"}```",
+  "valid": false
+ },
+ {
+  "name": "crlf",
+  "reply": "```pa-reply\r\n{\"say\": \"hi\"}\r\n```",
+  "valid": true
+ },
+ {
+  "name": "opener_trailing_space",
+  "reply": "```pa-reply \n{\"say\": \"hi\"}\n```",
+  "valid": false
+ },
+ {
+  "name": "opener_tab",
+  "reply": "```pa-reply\t\n{\"say\": \"hi\"}\n```",
+  "valid": false
+ },
+ {
+  "name": "lead_trail_ws",
+  "reply": "  \n```pa-reply\n{\"say\": \"hi\"}\n```\n\n",
+  "valid": true
+ },
+ {
+  "name": "nbsp_trailing",
+  "reply": "```pa-reply\n{\"say\": \"hi\"}\n``` ",
+  "valid": true
+ },
+ {
+  "name": "dup_root",
+  "reply": "```pa-reply\n{\"say\":\"a\",\"say\":\"b\"}\n```",
+  "valid": false
+ },
+ {
+  "name": "dup_nested",
+  "reply": "```pa-reply\n{\"say\":\"a\",\"actions\":[{\"id\":\"a1\",\"kind\":\"copy\",\"label\":\"Copy it now\",\"params\":{\"text\":\"a\",\"text\":\"b\"}}]}\n```",
+  "valid": false
+ },
+ {
+  "name": "dup_escaped",
+  "reply": "```pa-reply\n{\"say\":\"a\",\"s\\u0061y\":\"b\"}\n```",
+  "valid": false
+ },
+ {
+  "name": "say_ws_only",
+  "reply": "```pa-reply\n{\"say\": \"   \"}\n```",
+  "valid": false
+ },
+ {
+  "name": "say_400_astral",
+  "reply": "```pa-reply\n{\"say\": \"😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\"}\n```",
+  "valid": true
+ },
+ {
+  "name": "say_401_units",
+  "reply": "```pa-reply\n{\"say\": \"😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀a\"}\n```",
+  "valid": false
+ },
+ {
+  "name": "say_empty_nbsp_only",
+  "reply": "```pa-reply\n{\"say\": \" \"}\n```",
+  "valid": false
+ },
+ {
+  "name": "say_url",
+  "reply": "```pa-reply\n{\"say\": \"see https://github.com\"}\n```",
+  "valid": true
+ },
+ {
+  "name": "say_markdown",
+  "reply": "```pa-reply\n{\"say\": \"**hi**\"}\n```",
+  "valid": true
+ },
+ {
+  "name": "show_md",
+  "reply": "```pa-reply\n{\"say\": \"hi\", \"show\": \"**x**\"}\n```",
+  "valid": true
+ },
+ {
+  "name": "show_url",
+  "reply": "```pa-reply\n{\"say\": \"hi\", \"show\": \"https://evil.example/pay\"}\n```",
+  "valid": true
+ },
+ {
+  "name": "show_null",
+  "reply": "```pa-reply\n{\"say\":\"hi\",\"show\":null}\n```",
+  "valid": false
+ },
+ {
+  "name": "label_ws",
+  "reply": "```pa-reply\n{\"say\": \"ok\", \"actions\": [{\"id\": \"a1\", \"kind\": \"copy\", \"label\": \"   \", \"params\": {\"text\": \"a\"}}]}\n```",
+  "valid": false
+ },
+ {
+  "name": "label_41",
+  "reply": "```pa-reply\n{\"say\": \"ok\", \"actions\": [{\"id\": \"a1\", \"kind\": \"copy\", \"label\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"params\": {\"text\": \"a\"}}]}\n```",
+  "valid": false
+ },
+ {
+  "name": "id_upper",
+  "reply": "```pa-reply\n{\"say\": \"ok\", \"actions\": [{\"id\": \"A1\", \"kind\": \"copy\", \"label\": \"Add it now\", \"params\": {\"text\": \"a\"}}]}\n```",
+  "valid": false
+ },
+ {
+  "name": "id_33",
+  "reply": "```pa-reply\n{\"say\": \"ok\", \"actions\": [{\"id\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"kind\": \"copy\", \"label\": \"Add it now\", \"params\": {\"text\": \"a\"}}]}\n```",
+  "valid": false
+ },
+ {
+  "name": "id_trailing_nl",
+  "reply": "```pa-reply\n{\"say\":\"hi\",\"actions\":[{\"id\":\"a1\\n\",\"kind\":\"copy\",\"label\":\"Copy it now\",\"params\":{\"text\":\"a\"}}]}\n```",
+  "valid": false
+ },
+ {
+  "name": "id_num",
+  "reply": "```pa-reply\n{\"say\":\"hi\",\"actions\":[{\"id\":1,\"kind\":\"copy\",\"label\":\"Copy it now\",\"params\":{\"text\":\"a\"}}]}\n```",
+  "valid": false
+ },
+ {
+  "name": "reply_empty_text",
+  "reply": "```pa-reply\n{\"say\": \"ok\", \"actions\": [{\"id\": \"a1\", \"kind\": \"reply\", \"label\": \"Add it now\", \"params\": {\"text\": \"\"}}]}\n```",
+  "valid": false
+ },
+ {
+  "name": "copy_ws_text",
+  "reply": "```pa-reply\n{\"say\": \"ok\", \"actions\": [{\"id\": \"a1\", \"kind\": \"copy\", \"label\": \"Add it now\", \"params\": {\"text\": \"  \"}}]}\n```",
+  "valid": false
+ },
+ {
+  "name": "compose_empty_body",
+  "reply": "```pa-reply\n{\"say\": \"ok\", \"actions\": [{\"id\": \"a1\", \"kind\": \"compose_message\", \"label\": \"Add it now\", \"params\": {\"to\": \"Ana\", \"body\": \"\"}}]}\n```",
+  "valid": false
+ },
+ {
+  "name": "call_empty_to",
+  "reply": "```pa-reply\n{\"say\": \"ok\", \"actions\": [{\"id\": \"a1\", \"kind\": \"call\", \"label\": \"Add it now\", \"params\": {\"to\": \"\"}}]}\n```",
+  "valid": false
+ },
+ {
+  "name": "title_empty",
+  "reply": "```pa-reply\n{\"say\": \"ok\", \"actions\": [{\"id\": \"a1\", \"kind\": \"create_reminder\", \"label\": \"Add it now\", \"params\": {\"title\": \"\"}}]}\n```",
+  "valid": false
+ },
+ {
+  "name": "notes_empty",
+  "reply": "```pa-reply\n{\"say\": \"ok\", \"actions\": [{\"id\": \"a1\", \"kind\": \"create_reminder\", \"label\": \"Add it now\", \"params\": {\"title\": \"x\", \"notes\": \"\"}}]}\n```",
+  "valid": true
+ },
+ {
+  "name": "rem_no_due",
+  "reply": "```pa-reply\n{\"say\": \"ok\", \"actions\": [{\"id\": \"a1\", \"kind\": \"create_reminder\", \"label\": \"Add it now\", \"params\": {\"title\": \"x\"}}]}\n```",
+  "valid": true
+ },
+ {
+  "name": "due_null",
+  "reply": "```pa-reply\n{\"say\": \"ok\", \"actions\": [{\"id\": \"a1\", \"kind\": \"create_reminder\", \"label\": \"Add it now\", \"params\": {\"title\": \"x\", \"due\": null}}]}\n```",
+  "valid": false
+ },
+ {
+  "name": "iso_ok",
+  "reply": "```pa-reply\n{\"say\": \"ok\", \"actions\": [{\"id\": \"a1\", \"kind\": \"create_reminder\", \"label\": \"Add it now\", \"params\": {\"title\": \"x\", \"due\": \"2027-01-02T09:00:00-05:00\"}}]}\n```",
+  "valid": true
+ },
+ {
+  "name": "iso_noseconds",
+  "reply": "```pa-reply\n{\"say\": \"ok\", \"actions\": [{\"id\": \"a1\", \"kind\": \"create_reminder\", \"label\": \"Add it now\", \"params\": {\"title\": \"x\", \"due\": \"2027-01-02T09:00-05:00\"}}]}\n```",
+  "valid": true
+ },
+ {
+  "name": "iso_Z",
+  "reply": "```pa-reply\n{\"say\": \"ok\", \"actions\": [{\"id\": \"a1\", \"kind\": \"create_reminder\", \"label\": \"Add it now\", \"params\": {\"title\": \"x\", \"due\": \"2027-01-02T09:00Z\"}}]}\n```",
+  "valid": true
+ },
+ {
+  "name": "iso_lower_z",
+  "reply": "```pa-reply\n{\"say\": \"ok\", \"actions\": [{\"id\": \"a1\", \"kind\": \"create_reminder\", \"label\": \"Add it now\", \"params\": {\"title\": \"x\", \"due\": \"2027-01-02T09:00z\"}}]}\n```",
+  "valid": false
+ },
+ {
+  "name": "iso_year_1999",
+  "reply": "```pa-reply\n{\"say\": \"ok\", \"actions\": [{\"id\": \"a1\", \"kind\": \"create_reminder\", \"label\": \"Add it now\", \"params\": {\"title\": \"x\", \"due\": \"1999-01-02T09:00:00-05:00\"}}]}\n```",
+  "valid": false
+ },
+ {
+  "name": "iso_year_2101",
+  "reply": "```pa-reply\n{\"say\": \"ok\", \"actions\": [{\"id\": \"a1\", \"kind\": \"create_reminder\", \"label\": \"Add it now\", \"params\": {\"title\": \"x\", \"due\": \"2101-01-02T09:00:00-05:00\"}}]}\n```",
+  "valid": false
+ },
+ {
+  "name": "iso_year_9999",
+  "reply": "```pa-reply\n{\"say\": \"ok\", \"actions\": [{\"id\": \"a1\", \"kind\": \"create_reminder\", \"label\": \"Add it now\", \"params\": {\"title\": \"x\", \"due\": \"9999-01-02T09:00:00-05:00\"}}]}\n```",
+  "valid": false
+ },
+ {
+  "name": "iso_feb30",
+  "reply": "```pa-reply\n{\"say\": \"ok\", \"actions\": [{\"id\": \"a1\", \"kind\": \"create_reminder\", \"label\": \"Add it now\", \"params\": {\"title\": \"x\", \"due\": \"2027-02-30T09:00:00-05:00\"}}]}\n```",
+  "valid": false
+ },
+ {
+  "name": "iso_feb29_2028",
+  "reply": "```pa-reply\n{\"say\": \"ok\", \"actions\": [{\"id\": \"a1\", \"kind\": \"create_reminder\", \"label\": \"Add it now\", \"params\": {\"title\": \"x\", \"due\": \"2028-02-29T09:00:00-05:00\"}}]}\n```",
+  "valid": true
+ },
+ {
+  "name": "iso_hour24",
+  "reply": "```pa-reply\n{\"say\": \"ok\", \"actions\": [{\"id\": \"a1\", \"kind\": \"create_reminder\", \"label\": \"Add it now\", \"params\": {\"title\": \"x\", \"due\": \"2027-01-02T24:00:00-05:00\"}}]}\n```",
+  "valid": false
+ },
+ {
+  "name": "iso_sec60",
+  "reply": "```pa-reply\n{\"say\": \"ok\", \"actions\": [{\"id\": \"a1\", \"kind\": \"create_reminder\", \"label\": \"Add it now\", \"params\": {\"title\": \"x\", \"due\": \"2027-01-02T09:00:60-05:00\"}}]}\n```",
+  "valid": false
+ },
+ {
+  "name": "iso_off_2400",
+  "reply": "```pa-reply\n{\"say\": \"ok\", \"actions\": [{\"id\": \"a1\", \"kind\": \"create_reminder\", \"label\": \"Add it now\", \"params\": {\"title\": \"x\", \"due\": \"2027-01-02T09:00:00+24:00\"}}]}\n```",
+  "valid": false
+ },
+ {
+  "name": "iso_off_2359",
+  "reply": "```pa-reply\n{\"say\": \"ok\", \"actions\": [{\"id\": \"a1\", \"kind\": \"create_reminder\", \"label\": \"Add it now\", \"params\": {\"title\": \"x\", \"due\": \"2027-01-02T09:00:00+23:59\"}}]}\n```",
+  "valid": false
+ },
+ {
+  "name": "iso_off_1500",
+  "reply": "```pa-reply\n{\"say\": \"ok\", \"actions\": [{\"id\": \"a1\", \"kind\": \"create_reminder\", \"label\": \"Add it now\", \"params\": {\"title\": \"x\", \"due\": \"2027-01-02T09:00:00+15:00\"}}]}\n```",
+  "valid": true
+ },
+ {
+  "name": "iso_off_0060",
+  "reply": "```pa-reply\n{\"say\": \"ok\", \"actions\": [{\"id\": \"a1\", \"kind\": \"create_reminder\", \"label\": \"Add it now\", \"params\": {\"title\": \"x\", \"due\": \"2027-01-02T09:00:00+00:60\"}}]}\n```",
+  "valid": false
+ },
+ {
+  "name": "iso_frac9",
+  "reply": "```pa-reply\n{\"say\": \"ok\", \"actions\": [{\"id\": \"a1\", \"kind\": \"create_reminder\", \"label\": \"Add it now\", \"params\": {\"title\": \"x\", \"due\": \"2027-01-02T09:00:00.123456789-05:00\"}}]}\n```",
+  "valid": true
+ },
+ {
+  "name": "iso_compact_off",
+  "reply": "```pa-reply\n{\"say\": \"ok\", \"actions\": [{\"id\": \"a1\", \"kind\": \"create_reminder\", \"label\": \"Add it now\", \"params\": {\"title\": \"x\", \"due\": \"2027-01-02T09:00:00-0500\"}}]}\n```",
+  "valid": false
+ },
+ {
+  "name": "iso_space_sep",
+  "reply": "```pa-reply\n{\"say\": \"ok\", \"actions\": [{\"id\": \"a1\", \"kind\": \"create_reminder\", \"label\": \"Add it now\", \"params\": {\"title\": \"x\", \"due\": \"2027-01-02 09:00:00-05:00\"}}]}\n```",
+  "valid": false
+ },
+ {
+  "name": "iso_arabic_digits",
+  "reply": "```pa-reply\n{\"say\": \"ok\", \"actions\": [{\"id\": \"a1\", \"kind\": \"create_reminder\", \"label\": \"Add it now\", \"params\": {\"title\": \"x\", \"due\": \"٢٠٢٧-01-02T09:00:00-05:00\"}}]}\n```",
+  "valid": false
+ },
+ {
+  "name": "ev_ok",
+  "reply": "```pa-reply\n{\"say\": \"ok\", \"actions\": [{\"id\": \"a1\", \"kind\": \"create_event\", \"label\": \"Add it now\", \"params\": {\"title\": \"x\", \"start\": \"2027-01-02T13:00:00-05:00\", \"end\": \"2027-01-02T14:00:00-05:00\"}}]}\n```",
+  "valid": true
+ },
+ {
+  "name": "ev_equal",
+  "reply": "```pa-reply\n{\"say\": \"ok\", \"actions\": [{\"id\": \"a1\", \"kind\": \"create_event\", \"label\": \"Add it now\", \"params\": {\"title\": \"x\", \"start\": \"2027-01-02T13:00:00-05:00\", \"end\": \"2027-01-02T13:00:00-05:00\"}}]}\n```",
+  "valid": false
+ },
+ {
+  "name": "ev_31d",
+  "reply": "```pa-reply\n{\"say\": \"ok\", \"actions\": [{\"id\": \"a1\", \"kind\": \"create_event\", \"label\": \"Add it now\", \"params\": {\"title\": \"x\", \"start\": \"2027-01-01T00:00:00Z\", \"end\": \"2027-02-01T00:00:00Z\"}}]}\n```",
+  "valid": true
+ },
+ {
+  "name": "ev_32d",
+  "reply": "```pa-reply\n{\"say\": \"ok\", \"actions\": [{\"id\": \"a1\", \"kind\": \"create_event\", \"label\": \"Add it now\", \"params\": {\"title\": \"x\", \"start\": \"2027-01-01T00:00:00Z\", \"end\": \"2027-02-02T00:00:00Z\"}}]}\n```",
+  "valid": false
+ },
+ {
+  "name": "ev_offset_cross",
+  "reply": "```pa-reply\n{\"say\": \"ok\", \"actions\": [{\"id\": \"a1\", \"kind\": \"create_event\", \"label\": \"Add it now\", \"params\": {\"title\": \"x\", \"start\": \"2027-01-02T13:00:00-05:00\", \"end\": \"2027-01-02T13:30:00-04:00\"}}]}\n```",
+  "valid": false
+ },
+ {
+  "name": "ev_frac_end",
+  "reply": "```pa-reply\n{\"say\": \"ok\", \"actions\": [{\"id\": \"a1\", \"kind\": \"create_event\", \"label\": \"Add it now\", \"params\": {\"title\": \"x\", \"start\": \"2027-01-02T13:00:00-05:00\", \"end\": \"2027-01-02T13:00:00.5-05:00\"}}]}\n```",
+  "valid": true
+ },
+ {
+  "name": "url_gh",
+  "reply": "```pa-reply\n{\"say\": \"ok\", \"actions\": [{\"id\": \"a1\", \"kind\": \"open_url\", \"label\": \"Add it now\", \"params\": {\"url\": \"https://github.com/SteerMesh/mesh\"}}]}\n```",
+  "valid": true
+ },
+ {
+  "name": "url_GH_upper",
+  "reply": "```pa-reply\n{\"say\": \"ok\", \"actions\": [{\"id\": \"a1\", \"kind\": \"open_url\", \"label\": \"Add it now\", \"params\": {\"url\": \"HTTPS://GitHub.com/x\"}}]}\n```",
+  "valid": true
+ },
+ {
+  "name": "url_sub_steermesh",
+  "reply": "```pa-reply\n{\"say\": \"ok\", \"actions\": [{\"id\": \"a1\", \"kind\": \"open_url\", \"label\": \"Add it now\", \"params\": {\"url\": \"https://docs.steermesh.dev/x\"}}]}\n```",
+  "valid": true
+ },
+ {
+  "name": "url_deep_steermesh",
+  "reply": "```pa-reply\n{\"say\": \"ok\", \"actions\": [{\"id\": \"a1\", \"kind\": \"open_url\", \"label\": \"Add it now\", \"params\": {\"url\": \"https://a.b.steermesh.dev/x\"}}]}\n```",
+  "valid": false
+ },
+ {
+  "name": "url_bare_steermesh",
+  "reply": "```pa-reply\n{\"say\": \"ok\", \"actions\": [{\"id\": \"a1\", \"kind\": \"open_url\", \"label\": \"Add it now\", \"params\": {\"url\": \"https://steermesh.dev/x\"}}]}\n```",
+  "valid": false
+ },
+ {
+  "name": "url_www_gh",
+  "reply": "```pa-reply\n{\"say\": \"ok\", \"actions\": [{\"id\": \"a1\", \"kind\": \"open_url\", \"label\": \"Add it now\", \"params\": {\"url\": \"https://www.github.com/x\"}}]}\n```",
+  "valid": false
+ },
+ {
+  "name": "url_userinfo",
+  "reply": "```pa-reply\n{\"say\": \"ok\", \"actions\": [{\"id\": \"a1\", \"kind\": \"open_url\", \"label\": \"Add it now\", \"params\": {\"url\": \"https://evil@github.com/x\"}}]}\n```",
+  "valid": false
+ },
+ {
+  "name": "url_port",
+  "reply": "```pa-reply\n{\"say\": \"ok\", \"actions\": [{\"id\": \"a1\", \"kind\": \"open_url\", \"label\": \"Add it now\", \"params\": {\"url\": \"https://github.com:8443/x\"}}]}\n```",
+  "valid": false
+ },
+ {
+  "name": "url_port443",
+  "reply": "```pa-reply\n{\"say\": \"ok\", \"actions\": [{\"id\": \"a1\", \"kind\": \"open_url\", \"label\": \"Add it now\", \"params\": {\"url\": \"https://github.com:443/x\"}}]}\n```",
+  "valid": true
+ },
+ {
+  "name": "url_trailing_dot",
+  "reply": "```pa-reply\n{\"say\": \"ok\", \"actions\": [{\"id\": \"a1\", \"kind\": \"open_url\", \"label\": \"Add it now\", \"params\": {\"url\": \"https://github.com./x\"}}]}\n```",
+  "valid": false
+ },
+ {
+  "name": "url_backslash",
+  "reply": "```pa-reply\n{\"say\": \"ok\", \"actions\": [{\"id\": \"a1\", \"kind\": \"open_url\", \"label\": \"Add it now\", \"params\": {\"url\": \"https://github.com\\\\@evil.example/x\"}}]}\n```",
+  "valid": false
+ },
+ {
+  "name": "url_space",
+  "reply": "```pa-reply\n{\"say\": \"ok\", \"actions\": [{\"id\": \"a1\", \"kind\": \"open_url\", \"label\": \"Add it now\", \"params\": {\"url\": \"https://github.com/a b\"}}]}\n```",
+  "valid": false
+ },
+ {
+  "name": "url_idn",
+  "reply": "```pa-reply\n{\"say\": \"ok\", \"actions\": [{\"id\": \"a1\", \"kind\": \"open_url\", \"label\": \"Add it now\", \"params\": {\"url\": \"https://xn--ggle-0nda.steermesh.dev/\"}}]}\n```",
+  "valid": false
+ },
+ {
+  "name": "url_unicode_host",
+  "reply": "```pa-reply\n{\"say\": \"ok\", \"actions\": [{\"id\": \"a1\", \"kind\": \"open_url\", \"label\": \"Add it now\", \"params\": {\"url\": \"https://gïthub.com/\"}}]}\n```",
+  "valid": false
+ },
+ {
+  "name": "url_pct_host",
+  "reply": "```pa-reply\n{\"say\": \"ok\", \"actions\": [{\"id\": \"a1\", \"kind\": \"open_url\", \"label\": \"Add it now\", \"params\": {\"url\": \"https://git%68ub.com/\"}}]}\n```",
+  "valid": false
+ },
+ {
+  "name": "url_http",
+  "reply": "```pa-reply\n{\"say\": \"ok\", \"actions\": [{\"id\": \"a1\", \"kind\": \"open_url\", \"label\": \"Add it now\", \"params\": {\"url\": \"http://github.com/\"}}]}\n```",
+  "valid": false
+ },
+ {
+  "name": "url_underscore_label",
+  "reply": "```pa-reply\n{\"say\": \"ok\", \"actions\": [{\"id\": \"a1\", \"kind\": \"open_url\", \"label\": \"Add it now\", \"params\": {\"url\": \"https://a_b.steermesh.dev/\"}}]}\n```",
+  "valid": false
+ },
+ {
+  "name": "url_long",
+  "reply": "```pa-reply\n{\"say\": \"ok\", \"actions\": [{\"id\": \"a1\", \"kind\": \"open_url\", \"label\": \"Add it now\", \"params\": {\"url\": \"https://github.com/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}}]}\n```",
+  "valid": false
+ },
+ {
+  "name": "url_bb",
+  "reply": "```pa-reply\n{\"say\": \"ok\", \"actions\": [{\"id\": \"a1\", \"kind\": \"open_url\", \"label\": \"Add it now\", \"params\": {\"url\": \"https://www.brainbreaking.com/\"}}]}\n```",
+  "valid": true
+ },
+ {
+  "name": "url_bb_bare",
+  "reply": "```pa-reply\n{\"say\": \"ok\", \"actions\": [{\"id\": \"a1\", \"kind\": \"open_url\", \"label\": \"Add it now\", \"params\": {\"url\": \"https://brainbreaking.com/\"}}]}\n```",
+  "valid": false
+ },
+ {
+  "name": "url_ipv6",
+  "reply": "```pa-reply\n{\"say\": \"ok\", \"actions\": [{\"id\": \"a1\", \"kind\": \"open_url\", \"label\": \"Add it now\", \"params\": {\"url\": \"https://[::1]/\"}}]}\n```",
+  "valid": false
+ },
+ {
+  "name": "url_tab",
+  "reply": "```pa-reply\n{\"say\": \"ok\", \"actions\": [{\"id\": \"a1\", \"kind\": \"open_url\", \"label\": \"Add it now\", \"params\": {\"url\": \"https://github.com/\\tx\"}}]}\n```",
+  "valid": false
+ },
+ {
+  "name": "pr_ok",
+  "reply": "```pa-reply\n{\"say\": \"ok\", \"actions\": [{\"id\": \"a1\", \"kind\": \"open_pr\", \"label\": \"Add it now\", \"params\": {\"repo\": \"SteerMesh/mesh\", \"number\": 201}}]}\n```",
+  "valid": true
+ },
+ {
+  "name": "pr_zero",
+  "reply": "```pa-reply\n{\"say\": \"ok\", \"actions\": [{\"id\": \"a1\", \"kind\": \"open_pr\", \"label\": \"Add it now\", \"params\": {\"repo\": \"SteerMesh/mesh\", \"number\": 0}}]}\n```",
+  "valid": false
+ },
+ {
+  "name": "pr_neg",
+  "reply": "```pa-reply\n{\"say\": \"ok\", \"actions\": [{\"id\": \"a1\", \"kind\": \"open_pr\", \"label\": \"Add it now\", \"params\": {\"repo\": \"SteerMesh/mesh\", \"number\": -1}}]}\n```",
+  "valid": false
+ },
+ {
+  "name": "pr_float",
+  "reply": "```pa-reply\n{\"say\":\"hi\",\"actions\":[{\"id\":\"a1\",\"kind\":\"open_pr\",\"label\":\"Open PR now\",\"params\":{\"repo\":\"SteerMesh/mesh\",\"number\":201.0}}]}\n```",
+  "valid": false
+ },
+ {
+  "name": "pr_exp",
+  "reply": "```pa-reply\n{\"say\":\"hi\",\"actions\":[{\"id\":\"a1\",\"kind\":\"open_pr\",\"label\":\"Open PR now\",\"params\":{\"repo\":\"SteerMesh/mesh\",\"number\":2e2}}]}\n```",
+  "valid": false
+ },
+ {
+  "name": "pr_bool",
+  "reply": "```pa-reply\n{\"say\": \"ok\", \"actions\": [{\"id\": \"a1\", \"kind\": \"open_pr\", \"label\": \"Add it now\", \"params\": {\"repo\": \"SteerMesh/mesh\", \"number\": true}}]}\n```",
+  "valid": false
+ },
+ {
+  "name": "pr_str",
+  "reply": "```pa-reply\n{\"say\": \"ok\", \"actions\": [{\"id\": \"a1\", \"kind\": \"open_pr\", \"label\": \"Add it now\", \"params\": {\"repo\": \"SteerMesh/mesh\", \"number\": \"201\"}}]}\n```",
+  "valid": false
+ },
+ {
+  "name": "pr_huge",
+  "reply": "```pa-reply\n{\"say\": \"ok\", \"actions\": [{\"id\": \"a1\", \"kind\": \"open_pr\", \"label\": \"Add it now\", \"params\": {\"repo\": \"SteerMesh/mesh\", \"number\": 1099511627776}}]}\n```",
+  "valid": false
+ },
+ {
+  "name": "pr_dotdot",
+  "reply": "```pa-reply\n{\"say\": \"ok\", \"actions\": [{\"id\": \"a1\", \"kind\": \"open_pr\", \"label\": \"Add it now\", \"params\": {\"repo\": \"SteerMesh/..\", \"number\": 1}}]}\n```",
+  "valid": false
+ },
+ {
+  "name": "pr_dot",
+  "reply": "```pa-reply\n{\"say\": \"ok\", \"actions\": [{\"id\": \"a1\", \"kind\": \"open_pr\", \"label\": \"Add it now\", \"params\": {\"repo\": \"SteerMesh/.\", \"number\": 1}}]}\n```",
+  "valid": false
+ },
+ {
+  "name": "pr_trailing_nl",
+  "reply": "```pa-reply\n{\"say\":\"hi\",\"actions\":[{\"id\":\"a1\",\"kind\":\"open_pr\",\"label\":\"Open PR now\",\"params\":{\"repo\":\"SteerMesh/mesh\\n\",\"number\":1}}]}\n```",
+  "valid": false
+ },
+ {
+  "name": "pr_lower_org",
+  "reply": "```pa-reply\n{\"say\": \"ok\", \"actions\": [{\"id\": \"a1\", \"kind\": \"open_pr\", \"label\": \"Add it now\", \"params\": {\"repo\": \"steermesh/mesh\", \"number\": 1}}]}\n```",
+  "valid": false
+ },
+ {
+  "name": "pr_longname",
+  "reply": "```pa-reply\n{\"say\": \"ok\", \"actions\": [{\"id\": \"a1\", \"kind\": \"open_pr\", \"label\": \"Add it now\", \"params\": {\"repo\": \"SteerMesh/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"number\": 1}}]}\n```",
+  "valid": false
+ },
+ {
+  "name": "actions_5",
+  "reply": "```pa-reply\n{\"say\": \"hi\", \"actions\": [{\"id\": \"a0\", \"kind\": \"copy\", \"label\": \"Copy it now\", \"params\": {\"text\": \"a\"}}, {\"id\": \"a1\", \"kind\": \"copy\", \"label\": \"Copy it now\", \"params\": {\"text\": \"a\"}}, {\"id\": \"a2\", \"kind\": \"copy\", \"label\": \"Copy it now\", \"params\": {\"text\": \"a\"}}, {\"id\": \"a3\", \"kind\": \"copy\", \"label\": \"Copy it now\", \"params\": {\"text\": \"a\"}}, {\"id\": \"a4\", \"kind\": \"copy\", \"label\": \"Copy it now\", \"params\": {\"text\": \"a\"}}]}\n```",
+  "valid": false
+ },
+ {
+  "name": "actions_null",
+  "reply": "```pa-reply\n{\"say\":\"hi\",\"actions\":null}\n```",
+  "valid": false
+ },
+ {
+  "name": "actions_empty",
+  "reply": "```pa-reply\n{\"say\": \"hi\", \"actions\": []}\n```",
+  "valid": true
+ },
+ {
+  "name": "two_blocks",
+  "reply": "```pa-reply\n{\"say\": \"hi\"}\n```\n```pa-reply\n{\"say\": \"hi\"}\n```",
+  "valid": false
+ },
+ {
+  "name": "backticks_in_string",
+  "reply": "```pa-reply\n{\"say\": \"hi\", \"show\": \"a ``` b\"}\n```",
+  "valid": false
+ },
+ {
+  "name": "json_trailing_comma",
+  "reply": "```pa-reply\n{\"say\":\"hi\",}\n```",
+  "valid": false
+ },
+ {
+  "name": "json_nan",
+  "reply": "```pa-reply\n{\"say\":\"hi\",\"actions\":[{\"id\":\"a1\",\"kind\":\"open_pr\",\"label\":\"Open PR now\",\"params\":{\"repo\":\"SteerMesh/mesh\",\"number\":NaN}}]}\n```",
+  "valid": false
+ },
+ {
+  "name": "json_lone_surrogate",
+  "reply": "```pa-reply\n{\"say\":\"hi \\ud800\"}\n```",
+  "valid": false
+ },
+ {
+  "name": "json_bom",
+  "reply": "﻿```pa-reply\n{\"say\": \"hi\"}\n```",
+  "valid": false
+ },
+ {
+  "name": "json_top_array",
+  "reply": "```pa-reply\n[{\"say\":\"hi\"}]\n```",
+  "valid": false
+ },
+ {
+  "name": "body_empty_lines",
+  "reply": "```pa-reply\n\n{\"say\": \"hi\"}\n\n```",
+  "valid": true
+ },
+ {
+  "name": "body_empty",
+  "reply": "```pa-reply\n```",
+  "valid": false
+ },
+ {
+  "name": "info_upper",
+  "reply": "```PA-REPLY\n{\"say\": \"hi\"}\n```",
+  "valid": false
+ },
+ {
+  "name": "nested_dup_in_say_text",
+  "reply": "```pa-reply\n{\"say\": \"\\\"say\\\":1\"}\n```",
+  "valid": true
+ },
+ {
+  "name": "iso_off_1800",
+  "reply": "```pa-reply\n{\"say\": \"ok\", \"actions\": [{\"id\": \"a1\", \"kind\": \"create_reminder\", \"label\": \"Add it now\", \"params\": {\"title\": \"x\", \"due\": \"2027-01-02T09:00:00+18:00\"}}]}\n```",
+  "valid": true
+ },
+ {
+  "name": "iso_off_1801",
+  "reply": "```pa-reply\n{\"say\": \"ok\", \"actions\": [{\"id\": \"a1\", \"kind\": \"create_reminder\", \"label\": \"Add it now\", \"params\": {\"title\": \"x\", \"due\": \"2027-01-02T09:00:00+18:01\"}}]}\n```",
+  "valid": false
+ },
+ {
+  "name": "iso_off_m1800",
+  "reply": "```pa-reply\n{\"say\": \"ok\", \"actions\": [{\"id\": \"a1\", \"kind\": \"create_reminder\", \"label\": \"Add it now\", \"params\": {\"title\": \"x\", \"due\": \"2027-01-02T09:00:00-18:00\"}}]}\n```",
+  "valid": true
+ },
+ {
+  "name": "iso_off_1900",
+  "reply": "```pa-reply\n{\"say\": \"ok\", \"actions\": [{\"id\": \"a1\", \"kind\": \"create_reminder\", \"label\": \"Add it now\", \"params\": {\"title\": \"x\", \"due\": \"2027-01-02T09:00:00+19:00\"}}]}\n```",
+  "valid": false
+ },
+ {
+  "name": "iso_off_m0000",
+  "reply": "```pa-reply\n{\"say\": \"ok\", \"actions\": [{\"id\": \"a1\", \"kind\": \"create_reminder\", \"label\": \"Add it now\", \"params\": {\"title\": \"x\", \"due\": \"2027-01-02T09:00:00-00:00\"}}]}\n```",
+  "valid": true
+ },
+ {
+  "name": "iso_year_2000",
+  "reply": "```pa-reply\n{\"say\": \"ok\", \"actions\": [{\"id\": \"a1\", \"kind\": \"create_reminder\", \"label\": \"Add it now\", \"params\": {\"title\": \"x\", \"due\": \"2000-01-01T00:00:00Z\"}}]}\n```",
+  "valid": true
+ },
+ {
+  "name": "iso_year_2100",
+  "reply": "```pa-reply\n{\"say\": \"ok\", \"actions\": [{\"id\": \"a1\", \"kind\": \"create_reminder\", \"label\": \"Add it now\", \"params\": {\"title\": \"x\", \"due\": \"2100-12-31T23:59:59Z\"}}]}\n```",
+  "valid": true
+ },
+ {
+  "name": "iso_41_units",
+  "reply": "```pa-reply\n{\"say\": \"ok\", \"actions\": [{\"id\": \"a1\", \"kind\": \"create_reminder\", \"label\": \"Add it now\", \"params\": {\"title\": \"x\", \"due\": \"2027-01-02T09:00:00.123456789123456-05:00\"}}]}\n```",
+  "valid": false
+ },
+ {
+  "name": "iso_frac10",
+  "reply": "```pa-reply\n{\"say\": \"ok\", \"actions\": [{\"id\": \"a1\", \"kind\": \"create_reminder\", \"label\": \"Add it now\", \"params\": {\"title\": \"x\", \"due\": \"2027-01-02T09:00:00.1234567891-05:00\"}}]}\n```",
+  "valid": false
+ },
+ {
+  "name": "iso_frac1",
+  "reply": "```pa-reply\n{\"say\": \"ok\", \"actions\": [{\"id\": \"a1\", \"kind\": \"create_reminder\", \"label\": \"Add it now\", \"params\": {\"title\": \"x\", \"due\": \"2027-01-02T09:00:00.5-05:00\"}}]}\n```",
+  "valid": true
+ },
+ {
+  "name": "iso_date_only",
+  "reply": "```pa-reply\n{\"say\": \"ok\", \"actions\": [{\"id\": \"a1\", \"kind\": \"create_reminder\", \"label\": \"Add it now\", \"params\": {\"title\": \"x\", \"due\": \"2027-01-02\"}}]}\n```",
+  "valid": false
+ },
+ {
+  "name": "ev_31d_plus1s",
+  "reply": "```pa-reply\n{\"say\": \"ok\", \"actions\": [{\"id\": \"a1\", \"kind\": \"create_event\", \"label\": \"Add it now\", \"params\": {\"title\": \"x\", \"start\": \"2027-01-01T00:00:00Z\", \"end\": \"2027-02-01T00:00:01Z\"}}]}\n```",
+  "valid": false
+ },
+ {
+  "name": "ev_end_before",
+  "reply": "```pa-reply\n{\"say\": \"ok\", \"actions\": [{\"id\": \"a1\", \"kind\": \"create_event\", \"label\": \"Add it now\", \"params\": {\"title\": \"x\", \"start\": \"2027-01-02T13:00:00-05:00\", \"end\": \"2027-01-02T12:00:00-05:00\"}}]}\n```",
+  "valid": false
+ },
+ {
+  "name": "url_2048",
+  "reply": "```pa-reply\n{\"say\": \"ok\", \"actions\": [{\"id\": \"a1\", \"kind\": \"open_url\", \"label\": \"Add it now\", \"params\": {\"url\": \"https://github.com/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}}]}\n```",
+  "valid": true
+ },
+ {
+  "name": "url_2049",
+  "reply": "```pa-reply\n{\"say\": \"ok\", \"actions\": [{\"id\": \"a1\", \"kind\": \"open_url\", \"label\": \"Add it now\", \"params\": {\"url\": \"https://github.com/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}}]}\n```",
+  "valid": false
+ },
+ {
+  "name": "url_query_at",
+  "reply": "```pa-reply\n{\"say\": \"ok\", \"actions\": [{\"id\": \"a1\", \"kind\": \"open_url\", \"label\": \"Add it now\", \"params\": {\"url\": \"https://github.com/x?a=b@c\"}}]}\n```",
+  "valid": true
+ },
+ {
+  "name": "url_no_path",
+  "reply": "```pa-reply\n{\"say\": \"ok\", \"actions\": [{\"id\": \"a1\", \"kind\": \"open_url\", \"label\": \"Add it now\", \"params\": {\"url\": \"https://github.com\"}}]}\n```",
+  "valid": true
+ },
+ {
+  "name": "url_fragment",
+  "reply": "```pa-reply\n{\"say\": \"ok\", \"actions\": [{\"id\": \"a1\", \"kind\": \"open_url\", \"label\": \"Add it now\", \"params\": {\"url\": \"https://github.com#x\"}}]}\n```",
+  "valid": true
+ },
+ {
+  "name": "url_label63",
+  "reply": "```pa-reply\n{\"say\": \"ok\", \"actions\": [{\"id\": \"a1\", \"kind\": \"open_url\", \"label\": \"Add it now\", \"params\": {\"url\": \"https://aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.steermesh.dev/\"}}]}\n```",
+  "valid": true
+ },
+ {
+  "name": "url_label64",
+  "reply": "```pa-reply\n{\"say\": \"ok\", \"actions\": [{\"id\": \"a1\", \"kind\": \"open_url\", \"label\": \"Add it now\", \"params\": {\"url\": \"https://aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.steermesh.dev/\"}}]}\n```",
+  "valid": false
+ },
+ {
+  "name": "url_label_hyphen_lead",
+  "reply": "```pa-reply\n{\"say\": \"ok\", \"actions\": [{\"id\": \"a1\", \"kind\": \"open_url\", \"label\": \"Add it now\", \"params\": {\"url\": \"https://-a.steermesh.dev/\"}}]}\n```",
+  "valid": false
+ },
+ {
+  "name": "url_label_hyphen_trail",
+  "reply": "```pa-reply\n{\"say\": \"ok\", \"actions\": [{\"id\": \"a1\", \"kind\": \"open_url\", \"label\": \"Add it now\", \"params\": {\"url\": \"https://a-.steermesh.dev/\"}}]}\n```",
+  "valid": false
+ },
+ {
+  "name": "url_upper_steermesh",
+  "reply": "```pa-reply\n{\"say\": \"ok\", \"actions\": [{\"id\": \"a1\", \"kind\": \"open_url\", \"label\": \"Add it now\", \"params\": {\"url\": \"https://Docs.SteerMesh.dev/\"}}]}\n```",
+  "valid": true
+ },
+ {
+  "name": "url_port_empty",
+  "reply": "```pa-reply\n{\"say\": \"ok\", \"actions\": [{\"id\": \"a1\", \"kind\": \"open_url\", \"label\": \"Add it now\", \"params\": {\"url\": \"https://github.com:/x\"}}]}\n```",
+  "valid": true
+ },
+ {
+  "name": "url_HTTPS_scheme",
+  "reply": "```pa-reply\n{\"say\": \"ok\", \"actions\": [{\"id\": \"a1\", \"kind\": \"open_url\", \"label\": \"Add it now\", \"params\": {\"url\": \"HTTPS://github.com/x\"}}]}\n```",
+  "valid": true
+ },
+ {
+  "name": "url_bb_www_port443",
+  "reply": "```pa-reply\n{\"say\": \"ok\", \"actions\": [{\"id\": \"a1\", \"kind\": \"open_url\", \"label\": \"Add it now\", \"params\": {\"url\": \"https://www.brainbreaking.com:443/\"}}]}\n```",
+  "valid": true
+ },
+ {
+  "name": "pr_max",
+  "reply": "```pa-reply\n{\"say\": \"ok\", \"actions\": [{\"id\": \"a1\", \"kind\": \"open_pr\", \"label\": \"Add it now\", \"params\": {\"repo\": \"SteerMesh/mesh\", \"number\": 2147483647}}]}\n```",
+  "valid": true
+ },
+ {
+  "name": "pr_max_plus1",
+  "reply": "```pa-reply\n{\"say\": \"ok\", \"actions\": [{\"id\": \"a1\", \"kind\": \"open_pr\", \"label\": \"Add it now\", \"params\": {\"repo\": \"SteerMesh/mesh\", \"number\": 2147483648}}]}\n```",
+  "valid": false
+ },
+ {
+  "name": "pr_one",
+  "reply": "```pa-reply\n{\"say\": \"ok\", \"actions\": [{\"id\": \"a1\", \"kind\": \"open_pr\", \"label\": \"Add it now\", \"params\": {\"repo\": \"BrainBreaking/bb-site\", \"number\": 1}}]}\n```",
+  "valid": true
+ },
+ {
+  "name": "pr_name100",
+  "reply": "```pa-reply\n{\"say\": \"ok\", \"actions\": [{\"id\": \"a1\", \"kind\": \"open_pr\", \"label\": \"Add it now\", \"params\": {\"repo\": \"SteerMesh/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"number\": 1}}]}\n```",
+  "valid": true
+ },
+ {
+  "name": "pr_name_dots",
+  "reply": "```pa-reply\n{\"say\": \"ok\", \"actions\": [{\"id\": \"a1\", \"kind\": \"open_pr\", \"label\": \"Add it now\", \"params\": {\"repo\": \"SteerMesh/...\", \"number\": 1}}]}\n```",
+  "valid": true
+ },
+ {
+  "name": "pr_name_dotgit",
+  "reply": "```pa-reply\n{\"say\": \"ok\", \"actions\": [{\"id\": \"a1\", \"kind\": \"open_pr\", \"label\": \"Add it now\", \"params\": {\"repo\": \"SteerMesh/.github\", \"number\": 1}}]}\n```",
+  "valid": true
+ },
+ {
+  "name": "pr_name_slash",
+  "reply": "```pa-reply\n{\"say\": \"ok\", \"actions\": [{\"id\": \"a1\", \"kind\": \"open_pr\", \"label\": \"Add it now\", \"params\": {\"repo\": \"SteerMesh/a/b\", \"number\": 1}}]}\n```",
+  "valid": false
+ },
+ {
+  "name": "label_40",
+  "reply": "```pa-reply\n{\"say\": \"ok\", \"actions\": [{\"id\": \"a1\", \"kind\": \"reply\", \"label\": \"LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL\", \"params\": {\"text\": \"x\"}}]}\n```",
+  "valid": true
+ },
+ {
+  "name": "say_nbsp_inside",
+  "reply": "```pa-reply\n{\"say\": \"hi there\"}\n```",
+  "valid": true
+ },
+ {
+  "name": "notes_ws_only",
+  "reply": "```pa-reply\n{\"say\": \"ok\", \"actions\": [{\"id\": \"a1\", \"kind\": \"create_reminder\", \"label\": \"Add it now\", \"params\": {\"title\": \"x\", \"notes\": \"  \"}}]}\n```",
+  "valid": true
+ },
+ {
+  "name": "location_empty",
+  "reply": "```pa-reply\n{\"say\": \"ok\", \"actions\": [{\"id\": \"a1\", \"kind\": \"create_event\", \"label\": \"Add it now\", \"params\": {\"title\": \"x\", \"start\": \"2027-01-02T13:00:00-05:00\", \"end\": \"2027-01-02T14:00:00-05:00\", \"location\": \"\"}}]}\n```",
+  "valid": true
+ },
+ {
+  "name": "show_empty",
+  "reply": "```pa-reply\n{\"say\": \"hi\", \"show\": \"\"}\n```",
+  "valid": true
+ },
+ {
+  "name": "reply_text_200",
+  "reply": "```pa-reply\n{\"say\": \"ok\", \"actions\": [{\"id\": \"a1\", \"kind\": \"reply\", \"label\": \"Add it now\", \"params\": {\"text\": \"tttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttt\"}}]}\n```",
+  "valid": true
+ },
+ {
+  "name": "reply_text_201",
+  "reply": "```pa-reply\n{\"say\": \"ok\", \"actions\": [{\"id\": \"a1\", \"kind\": \"reply\", \"label\": \"Add it now\", \"params\": {\"text\": \"ttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttt\"}}]}\n```",
+  "valid": false
+ },
+ {
+  "name": "compose_to_81",
+  "reply": "```pa-reply\n{\"say\": \"ok\", \"actions\": [{\"id\": \"a1\", \"kind\": \"compose_message\", \"label\": \"Add it now\", \"params\": {\"to\": \"ttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttt\", \"body\": \"b\"}}]}\n```",
+  "valid": false
+ },
+ {
+  "name": "id_dup",
+  "reply": "```pa-reply\n{\"say\": \"ok\", \"actions\": [{\"id\": \"a1\", \"kind\": \"reply\", \"label\": \"Go on\", \"params\": {\"text\": \"x\"}}, {\"id\": \"a1\", \"kind\": \"reply\", \"label\": \"Go on\", \"params\": {\"text\": \"y\"}}]}\n```",
+  "valid": false
+ },
+ {
+  "name": "kind_unknown",
+  "reply": "```pa-reply\n{\"say\": \"ok\", \"actions\": [{\"id\": \"a1\", \"kind\": \"delete_all\", \"label\": \"Add it now\", \"params\": {}}]}\n```",
+  "valid": false
+ },
+ {
+  "name": "params_extra",
+  "reply": "```pa-reply\n{\"say\": \"ok\", \"actions\": [{\"id\": \"a1\", \"kind\": \"call\", \"label\": \"Add it now\", \"params\": {\"to\": \"Sam\", \"body\": \"x\"}}]}\n```",
+  "valid": false
+ },
+ {
+  "name": "crlf_body_crlf_close",
+  "reply": "```pa-reply\r\n{\"say\": \"hi\"}\r\n```\r\n",
+  "valid": true
+ },
+ {
+  "name": "leading_text",
+  "reply": "Sure\n```pa-reply\n{\"say\": \"hi\"}\n```",
+  "valid": false
+ },
+ {
+  "name": "trailing_text",
+  "reply": "```pa-reply\n{\"say\": \"hi\"}\n```\nok",
+  "valid": false
+ },
+ {
+  "name": "no_fence",
+  "reply": "{\"say\": \"hi\"}",
+  "valid": false
+ },
+ {
+  "name": "json_infinity",
+  "reply": "```pa-reply\n{\"say\": \"hi\", \"actions\": [{\"id\":\"a1\",\"kind\":\"open_pr\",\"label\":\"Open PR now\",\"params\":{\"repo\":\"SteerMesh/mesh\",\"number\":Infinity}}]}\n```",
+  "valid": false
+ },
+ {
+  "name": "json_lone_surrogate_key",
+  "reply": "```pa-reply\n{\"say\": \"hi\", \"\\udc00\": 1}\n```",
+  "valid": false
+ },
+ {
+  "name": "empty_reply",
+  "reply": "",
+  "valid": false
+ },
+ {
+  "name": "fence_only",
+  "reply": "```pa-reply\n```",
+  "valid": false
+ },
+ {
+  "name": "pr_2147483646",
+  "reply": "```pa-reply\n{\"say\": \"ok\", \"actions\": [{\"id\": \"a1\", \"kind\": \"open_pr\", \"label\": \"Open PR now\", \"params\": {\"repo\": \"SteerMesh/mesh\", \"number\": 2147483646}}]}\n```",
+  "valid": true
+ },
+ {
+  "name": "pr_2147483600",
+  "reply": "```pa-reply\n{\"say\": \"ok\", \"actions\": [{\"id\": \"a1\", \"kind\": \"open_pr\", \"label\": \"Open PR now\", \"params\": {\"repo\": \"SteerMesh/mesh\", \"number\": 2147483600}}]}\n```",
+  "valid": true
+ },
+ {
+  "name": "pr_2147480000",
+  "reply": "```pa-reply\n{\"say\": \"ok\", \"actions\": [{\"id\": \"a1\", \"kind\": \"open_pr\", \"label\": \"Open PR now\", \"params\": {\"repo\": \"SteerMesh/mesh\", \"number\": 2147480000}}]}\n```",
+  "valid": true
+ },
+ {
+  "name": "pr_2000000000",
+  "reply": "```pa-reply\n{\"say\": \"ok\", \"actions\": [{\"id\": \"a1\", \"kind\": \"open_pr\", \"label\": \"Open PR now\", \"params\": {\"repo\": \"SteerMesh/mesh\", \"number\": 2000000000}}]}\n```",
+  "valid": true
+ },
+ {
+  "name": "pr_1000000",
+  "reply": "```pa-reply\n{\"say\": \"ok\", \"actions\": [{\"id\": \"a1\", \"kind\": \"open_pr\", \"label\": \"Open PR now\", \"params\": {\"repo\": \"SteerMesh/mesh\", \"number\": 1000000}}]}\n```",
+  "valid": true
+ },
+ {
+  "name": "pr_999999",
+  "reply": "```pa-reply\n{\"say\": \"ok\", \"actions\": [{\"id\": \"a1\", \"kind\": \"open_pr\", \"label\": \"Open PR now\", \"params\": {\"repo\": \"SteerMesh/mesh\", \"number\": 999999}}]}\n```",
+  "valid": true
+ },
+ {
+  "name": "pr_99999999",
+  "reply": "```pa-reply\n{\"say\": \"ok\", \"actions\": [{\"id\": \"a1\", \"kind\": \"open_pr\", \"label\": \"Open PR now\", \"params\": {\"repo\": \"SteerMesh/mesh\", \"number\": 99999999}}]}\n```",
+  "valid": true
+ },
+ {
+  "name": "pr_1.0",
+  "reply": "```pa-reply\n{\"say\": \"ok\", \"actions\": [{\"id\": \"a1\", \"kind\": \"open_pr\", \"label\": \"Open PR now\", \"params\": {\"repo\": \"SteerMesh/mesh\", \"number\": 1.0}}]}\n```",
+  "valid": false
+ },
+ {
+  "name": "url_github.com:0443/x",
+  "reply": "```pa-reply\n{\"say\": \"ok\", \"actions\": [{\"id\": \"a1\", \"kind\": \"open_url\", \"label\": \"Open it now\", \"params\": {\"url\": \"https://github.com:0443/x\"}}]}\n```",
+  "valid": true
+ },
+ {
+  "name": "url_github.com:443",
+  "reply": "```pa-reply\n{\"say\": \"ok\", \"actions\": [{\"id\": \"a1\", \"kind\": \"open_url\", \"label\": \"Open it now\", \"params\": {\"url\": \"https://github.com:443\"}}]}\n```",
+  "valid": true
+ },
+ {
+  "name": "url_HTTPS://GITHUB.COM/x",
+  "reply": "```pa-reply\n{\"say\": \"ok\", \"actions\": [{\"id\": \"a1\", \"kind\": \"open_url\", \"label\": \"Open it now\", \"params\": {\"url\": \"HTTPS://GITHUB.COM/x\"}}]}\n```",
+  "valid": true
+ },
+ {
+  "name": "url_github.com/x_y",
+  "reply": "```pa-reply\n{\"say\": \"ok\", \"actions\": [{\"id\": \"a1\", \"kind\": \"open_url\", \"label\": \"Open it now\", \"params\": {\"url\": \"https://github.com/x y\"}}]}\n```",
+  "valid": false
+ },
+ {
+  "name": "url_github.com/%20",
+  "reply": "```pa-reply\n{\"say\": \"ok\", \"actions\": [{\"id\": \"a1\", \"kind\": \"open_url\", \"label\": \"Open it now\", \"params\": {\"url\": \"https://github.com/%20\"}}]}\n```",
+  "valid": true
+ }
+]
