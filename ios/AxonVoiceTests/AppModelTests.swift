@@ -16,15 +16,25 @@ final class GatedListener: SpeechListening {
     var gateStart = false
     var gateStop = false
     var honorsCancel = false
-    private var cancelledWhilePending = false
+    /// With `honorsCancel`, a cancelled pending start waits for `releaseStart()` before
+    /// throwing, so a test can start a newer session first.
+    var deferCancelledStarts = false
+    private var nextStart = 0
+    private var cancelledStarts: Set<Int> = []
+    private var pendingStarts: Set<Int> = []
     private var startWaiters: [CheckedContinuation<Void, Never>] = []
     private var stopWaiters: [CheckedContinuation<Void, Never>] = []
 
     func start(locale: Locale, onPartial: @escaping @MainActor (String) -> Void) async throws(ListenError) {
         startCount += 1
-        cancelledWhilePending = false
-        if gateStart { await withCheckedContinuation { startWaiters.append($0) } }
-        if honorsCancel && cancelledWhilePending { throw .cancelled }
+        nextStart += 1
+        let call = nextStart
+        if gateStart {
+            pendingStarts.insert(call)
+            await withCheckedContinuation { startWaiters.append($0) }
+            pendingStarts.remove(call)
+        }
+        if honorsCancel && cancelledStarts.contains(call) { throw .cancelled }
         recording = true
         onPartial(transcript)
     }
@@ -38,10 +48,8 @@ final class GatedListener: SpeechListening {
     func cancel() {
         cancelCount += 1
         recording = false
-        if !startWaiters.isEmpty {
-            cancelledWhilePending = true
-            if honorsCancel { releaseStart() }
-        }
+        cancelledStarts.formUnion(pendingStarts)
+        if honorsCancel && !deferCancelledStarts && !startWaiters.isEmpty { releaseStart() }
     }
 
     func releaseStart() { startWaiters.forEach { $0.resume() }; startWaiters.removeAll() }
@@ -193,6 +201,30 @@ struct AppModelTests {
         #expect(!h.listener.recording)
         #expect(h.client.calls == 0)
         #expect(h.audio.deactivations == 1)
+    }
+
+    /// An old start that only throws `.cancelled` after a newer start is recording must not
+    /// release the audio session or stop the new session.
+    @Test func staleCancelledStartQueuesNoDeactivation() async {
+        let h = Harness()
+        h.listener.gateStart = true
+        h.listener.honorsCancel = true
+        h.listener.deferCancelledStarts = true
+        h.model.micToggle()                       // start A, pending
+        await eventually { h.listener.startCount == 1 }
+        h.model.cancelAll()                       // A is cancelled but hasn't returned yet
+        #expect(h.audio.deactivations == 1)
+
+        h.listener.gateStart = false
+        h.model.micToggle()                       // start B activates and records
+        await eventually { h.listener.recording }
+        #expect(h.model.phase == .listening)
+
+        h.listener.releaseStart()                 // A finally throws .cancelled
+        await settle()
+        #expect(h.audio.deactivations == 1)       // nothing queued by the stale start
+        #expect(h.listener.recording)
+        #expect(h.model.phase == .listening)
     }
 
     @Test func startThatIgnoresCancelIsStoppedAfterwards() async {

@@ -54,14 +54,9 @@ final class SystemSpeechListener: SpeechListening {
         } catch {
             throw .unavailable("The microphone is busy. Try again.")
         }
-        do {
-            try await startEngine(id: id, locale: locale, onPartial: onPartial)
-        } catch {
-            // Aborted after the session was activated: release it, since the caller that
-            // cancelled has already done its own cleanup.
-            if error == .cancelled { AudioSessionController.deactivate() }
-            throw error
-        }
+        // The caller owns releasing the session. A cancelled start must not queue a
+        // deactivation: a newer start may already have activated the session for itself.
+        try await startEngine(id: id, locale: locale, onPartial: onPartial)
     }
 
     private func startEngine(id: Int, locale: Locale,

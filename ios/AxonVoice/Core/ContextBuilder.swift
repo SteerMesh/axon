@@ -102,9 +102,10 @@ enum ContextBuilder {
         }
     }
 
-    /// Bidi embedding, override and isolate controls, which can reorder what a reader sees.
+    /// Bidi embedding, override, isolate and mark controls, which can reorder what a reader sees.
     static func isBidiControl(_ scalar: Unicode.Scalar) -> Bool {
         (0x202A...0x202E).contains(scalar.value) || (0x2066...0x2069).contains(scalar.value)
+            || [0x200E, 0x200F, 0x061C].contains(scalar.value)
     }
 
     /// Combining marks and invisible characters that must not split a bracket run.
