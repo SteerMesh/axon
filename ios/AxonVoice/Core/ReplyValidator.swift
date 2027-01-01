@@ -38,6 +38,7 @@ enum ReplyValidator {
 
     static func validate(_ raw: String) throws(Failure) -> PAReply {
         let json = try extractFence(raw)
+        guard !JSONDuplicateKeys.containsDuplicate(json) else { throw .invalidJSON }
         guard let data = json.data(using: .utf8),
               let object = try? JSONSerialization.jsonObject(with: data, options: []),
               let root = object as? [String: Any] else { throw .invalidJSON }
@@ -125,6 +126,7 @@ enum ReplyValidator {
             let start = try date(params["start"], path: "\(p).start")
             let end = try date(params["end"], path: "\(p).end")
             guard end > start else { throw .endNotAfterStart }
+            guard end.timeIntervalSince(start) <= 31 * 86_400 else { throw .invalidDate("\(p).end") }
             var location: String?
             if params.keys.contains("location") {
                 location = try string(params["location"], path: "\(p).location", max: 120, nonEmpty: false)
@@ -174,25 +176,35 @@ enum ReplyValidator {
     // MARK: URL allowlist
 
     /// https only; host `github.com`, `www.brainbreaking.com` or `<label>.steermesh.dev`.
+    /// The host must be plain lowercase-able ASCII (no percent-encoding, IDN, trailing dot,
+    /// leading hyphen or labels over 63 characters); the returned URL is rebuilt from the
+    /// lowercased host so what opens is exactly what was checked.
     static func allowedURL(_ raw: String) -> URL? {
-        guard let components = URLComponents(string: raw),
-              components.scheme == "https",
+        guard raw.unicodeScalars.allSatisfy({ $0.isASCII && $0.value > 0x20 && $0 != "\\" }),
+              var components = URLComponents(string: raw),
+              components.scheme?.lowercased() == "https",
               components.user == nil, components.password == nil,
               components.port == nil || components.port == 443,
-              let host = components.host?.lowercased(), !host.isEmpty,
-              let url = components.url else { return nil }
-        // Reject raw strings whose host the parser normalised (spaces, backslashes).
-        guard !raw.contains(where: { $0.isWhitespace || $0 == "\\" }) else { return nil }
-        if host == "github.com" || host == "www.brainbreaking.com" { return url }
-        let suffix = ".steermesh.dev"
-        if host.hasSuffix(suffix) {
-            let label = host.dropLast(suffix.count)
-            if !label.isEmpty, !label.contains("."),
-               label.allSatisfy({ $0.isASCII && ($0.isLetter || $0.isNumber || $0 == "-") }) {
-                return url
-            }
+              let encodedHost = components.percentEncodedHost, !encodedHost.isEmpty else { return nil }
+        let host = encodedHost.lowercased()
+        let labels = host.split(separator: ".", omittingEmptySubsequences: false)
+        guard !host.hasSuffix("."), !host.hasPrefix("xn--"), !host.contains(".xn--"),
+              labels.allSatisfy({ label in
+                  (1...63).contains(label.count) && !label.hasPrefix("-") && !label.hasSuffix("-")
+                      && label.allSatisfy { ($0.isASCII && ($0.isLetter || $0.isNumber)) || $0 == "-" }
+              }) else { return nil }
+
+        let allowed: Bool
+        if host == "github.com" || host == "www.brainbreaking.com" {
+            allowed = true
+        } else {
+            allowed = labels.count == 3 && labels[1] == "steermesh" && labels[2] == "dev"
         }
-        return nil
+        guard allowed else { return nil }
+        components.scheme = "https"
+        components.percentEncodedHost = host
+        components.port = nil
+        return components.url
     }
 
     // MARK: Primitives

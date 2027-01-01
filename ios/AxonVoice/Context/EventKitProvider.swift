@@ -11,7 +11,7 @@ final class EventKitProvider {
     func calendarAccess() async -> Bool {
         switch EKEventStore.authorizationStatus(for: .event) {
         case .fullAccess: return true
-        case .notDetermined: return (try? await store.requestFullAccessToEvents()) ?? false
+        case .notDetermined, .writeOnly: return (try? await store.requestFullAccessToEvents()) ?? false
         default: return false
         }
     }
@@ -20,7 +20,7 @@ final class EventKitProvider {
     func calendarWriteAccess() async -> Bool {
         switch EKEventStore.authorizationStatus(for: .event) {
         case .fullAccess, .writeOnly: return true
-        case .notDetermined: return (try? await store.requestFullAccessToEvents()) ?? false
+        case .notDetermined: return (try? await store.requestWriteOnlyAccessToEvents()) ?? false
         default: return false
         }
     }

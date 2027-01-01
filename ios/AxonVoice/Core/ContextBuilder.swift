@@ -38,29 +38,78 @@ struct ContextSnapshot: Sendable {
 
 /// Builds the single user message of contract section 2.
 enum ContextBuilder {
-    /// Neutralises block delimiters inside untrusted data: every run of three or more
-    /// `<` or `>` becomes the same number of `‹` / `›`.
+    /// Neutralises block delimiters inside untrusted data.
+    ///
+    /// The text is NFKC-normalised, then scanned scalar by scalar. `<`, `>` and their
+    /// look-alikes (‹ « ≪ 《 〈 ⟨ ❮ ＜ ≮ …) form runs; combining marks and invisible
+    /// format characters inside or after a run are absorbed into it rather than breaking
+    /// it. A run worth three or more angle brackets (« and ≪ count as two, ⋘ as three)
+    /// becomes `[lt×N]` / `[gt×N]`, which cannot be read as a delimiter. Shorter runs are
+    /// kept as written, so «quotes» and `a < b` survive.
     static func escape(_ text: String) -> String {
-        var out = ""
-        out.reserveCapacity(text.count)
-        var chars = Array(text)
+        let scalars = Array(text.precomposedStringWithCompatibilityMapping.unicodeScalars)
+        var out = String.UnicodeScalarView()
         var index = 0
-        while index < chars.count {
-            let c = chars[index]
-            if c == "<" || c == ">" {
-                var end = index
-                while end < chars.count, chars[end] == c { end += 1 }
-                let run = end - index
-                let replacement: Character = run >= 3 ? (c == "<" ? "‹" : "›") : c
-                out.append(String(repeating: replacement, count: run))
-                index = end
-            } else {
-                out.append(c)
+        while index < scalars.count {
+            guard let (side, _) = bracket(scalars[index]) else {
+                out.append(scalars[index])
                 index += 1
+                continue
             }
+            var end = index
+            var weight = 0
+            while end < scalars.count {
+                if let (s, w) = bracket(scalars[end]), s == side {
+                    weight += w
+                    end += 1
+                } else if isAbsorbed(scalars[end]) {
+                    end += 1
+                } else {
+                    break
+                }
+            }
+            if weight >= 3 {
+                out.append(contentsOf: (side == .open ? "[lt×\(weight)]" : "[gt×\(weight)]").unicodeScalars)
+            } else {
+                out.append(contentsOf: scalars[index..<end])
+            }
+            index = end
         }
-        chars.removeAll()
-        return out
+        return String(out)
+    }
+
+    enum BracketSide { case open, close }
+
+    /// Angle brackets and look-alikes, with how many `<` / `>` each reads as.
+    static func bracket(_ scalar: Unicode.Scalar) -> (BracketSide, Int)? {
+        switch scalar.value {
+        case 0x3C, 0x2039, 0x2329, 0x3008, 0x27E8, 0x276E, 0x2770, 0xFE64, 0xFF1C, 0x02C2, 0x1438, 0x226E,
+             0x2264, 0x2A7D, 0xFE3F, 0x1F880:
+            return (.open, 1)
+        case 0x00AB, 0x226A, 0x300A, 0x27EA, 0xFE3D:
+            return (.open, 2)
+        case 0x22D8:
+            return (.open, 3)
+        case 0x3E, 0x203A, 0x232A, 0x3009, 0x27E9, 0x276F, 0x2771, 0xFE65, 0xFF1E, 0x02C3, 0x1433, 0x226F,
+             0x2265, 0x2A7E, 0xFE40, 0x1F882:
+            return (.close, 1)
+        case 0x00BB, 0x226B, 0x300B, 0x27EB, 0xFE3E:
+            return (.close, 2)
+        case 0x22D9:
+            return (.close, 3)
+        default:
+            return nil
+        }
+    }
+
+    /// Combining marks and invisible characters that must not split a bracket run.
+    static func isAbsorbed(_ scalar: Unicode.Scalar) -> Bool {
+        switch scalar.properties.generalCategory {
+        case .nonspacingMark, .spacingMark, .enclosingMark, .format:
+            return true
+        default:
+            return (0xFE00...0xFE0F).contains(scalar.value) || scalar.properties.isVariationSelector
+        }
     }
 
     /// Escapes and folds a one-line field (newlines and tabs become spaces).
@@ -190,7 +239,7 @@ enum ContextBuilder {
         let seconds = max(0, now.timeIntervalSince(date))
         switch seconds {
         case ..<3600: return "\(max(1, Int(seconds / 60)))m ago"
-        case ..<(48 * 3600): return "\(Int(seconds / 3600))h ago"
+        case ..<(24 * 3600): return "\(Int(seconds / 3600))h ago"
         default: return "\(Int(seconds / 86400))d ago"
         }
     }

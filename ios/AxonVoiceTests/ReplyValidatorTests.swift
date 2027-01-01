@@ -231,7 +231,41 @@ struct ReplyValidatorTests {
     ])
     func allowedURLs(url: String) throws {
         let parsed = try ReplyValidator.validate(reply(actions: [action("open_url", #"{"url": "\#(url)"}"#)]))
-        guard case .openURL = parsed.actions[0].kind else { Issue.record("wrong kind"); return }
+        guard case .openURL(let opened) = parsed.actions[0].kind else { Issue.record("wrong kind"); return }
+        // What opens is rebuilt from the checked, lowercased host.
+        #expect(opened.host() == opened.host()?.lowercased())
+        #expect(opened.port == nil)
+    }
+
+    @Test func urlIsCanonical() {
+        #expect(ReplyValidator.allowedURL("https://GitHub.com:443/SteerMesh?tab=prs")?.absoluteString
+                == "https://github.com/SteerMesh?tab=prs")
+        #expect(ReplyValidator.allowedURL("https://\(String(repeating: "a", count: 63)).steermesh.dev/") != nil)
+    }
+
+    @Test func duplicateKeysAreInvalid() {
+        invalid(fence(#"{"say": "Hi.", "say": "Bye."}"#))
+        invalid(fence(#"{"say": "Hi.", "s\u0061y": "Bye."}"#))
+        invalid(reply(actions: [#"{"id": "a", "kind": "reply", "label": "x", "params": {"text": "x", "text": "y"}}"#]))
+        invalid(reply(actions: [#"{"id": "a", "id": "b", "kind": "reply", "label": "x", "params": {"text": "x"}}"#]))
+        // The same key in different objects, and key-like string values, are fine.
+        #expect(throws: Never.self) {
+            try ReplyValidator.validate(reply(actions: [
+                action("reply", #"{"text": "say"}"#, id: "a"),
+                action("copy", #"{"text": "text"}"#, id: "b"),
+            ]))
+        }
+        #expect(JSONDuplicateKeys.containsDuplicate(#"{"a": {"a": 1}, "b": [{"a": 1}, {"a": 2}]}"#) == false)
+        #expect(JSONDuplicateKeys.containsDuplicate(#"{"a": "x\"y", "b": 1, "a": 2}"#) == true)
+    }
+
+    @Test func eventDurationIsBounded() throws {
+        #expect(throws: Never.self) {
+            try ReplyValidator.validate(reply(actions: [action("create_event",
+                #"{"title": "Trip", "start": "2027-01-01T00:00:00Z", "end": "2027-02-01T00:00:00Z"}"#)]))
+        }
+        invalid(reply(actions: [action("create_event",
+            #"{"title": "Trip", "start": "2027-01-01T00:00:00Z", "end": "2027-02-01T00:00:01Z"}"#)]))
     }
 
     @Test(arguments: [
@@ -249,6 +283,18 @@ struct ReplyValidatorTests {
         "https://git hub.com/",
         "https://github.com\\@evil.example/",
         "ftp://github.com/",
+        "https://github.com./SteerMesh",              // trailing dot
+        "https://gíthub.com/",                         // IDN
+        "https://xn--gthub-cta.com/",                  // punycode
+        "https://xn--a.steermesh.dev/",
+        "https://git%68ub.com/",                       // percent-encoded host
+        "https://github%2Ecom/",
+        "https://-docs.steermesh.dev/",                // leading hyphen
+        "https://docs-.steermesh.dev/",
+        "https://\(String(repeating: "a", count: 64)).steermesh.dev/",
+        "https://docs.steermesh.dev./",
+        "https://github.com/ünïcode",
+        "https://github.com/a b",
     ])
     func disallowedURLs(url: String) {
         invalid(reply(actions: [action("open_url", #"{"url": "\#(url)"}"#)]))
@@ -307,6 +353,7 @@ struct ISO8601OffsetTests {
         "2027-01-01T14:05:00", "2027-01-01", "2027-01-01 14:05:00-05:00", "2027-02-30T10:00:00Z",
         "2027-13-01T10:00:00Z", "2027-01-01T24:00:00Z", "2027-01-01T10:60:00Z", "2027-01-01T10:00:00+0500",
         "2027-01-01T10:00:00z", "27-01-01T10:00:00Z", "2027-02-29T00:00:00Z", " 2027-01-01T10:00:00Z",
+        "1999-12-31T23:59:59Z", "2101-01-01T00:00:00Z", "0001-01-01T00:00:00Z",
     ])
     func invalid(text: String) { #expect(ISO8601Offset.parse(text) == nil) }
 

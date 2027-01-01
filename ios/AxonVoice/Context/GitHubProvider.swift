@@ -11,13 +11,23 @@ actor GitHubProvider {
     private let session: URLSession
     private let tokenSource: @Sendable () -> String?
     private var cache: (at: Date, repos: [RepoStatus])?
+    /// Set when GitHub's `X-OAuth-Scopes` header lists `repo` (a classic, writable token).
+    private(set) var tokenHasBroadScopes = false
 
     init(session: URLSession, tokenSource: @escaping @Sendable () -> String?) {
         self.session = session
         self.tokenSource = tokenSource
     }
 
-    func invalidate() { cache = nil }
+    func invalidate() {
+        cache = nil
+        tokenHasBroadScopes = false
+    }
+
+    static func hasBroadScopes(_ header: String?) -> Bool {
+        guard let header else { return false }
+        return header.split(separator: ",").contains { $0.trimmingCharacters(in: .whitespaces) == "repo" }
+    }
 
     /// Repo statuses, or nil when GitHub can't be reached at all.
     func status(now: Date = Date()) async -> [RepoStatus]? {
@@ -82,7 +92,9 @@ actor GitHubProvider {
         request.setValue("AxonVoice", forHTTPHeaderField: "User-Agent")
         if let token, !token.isEmpty { request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization") }
         guard let (data, response) = try? await session.data(for: request, delegate: NoRedirects.shared),
-              (response as? HTTPURLResponse)?.statusCode == 200 else { return nil }
+              let http = response as? HTTPURLResponse else { return nil }
+        if Self.hasBroadScopes(http.value(forHTTPHeaderField: "X-OAuth-Scopes")) { tokenHasBroadScopes = true }
+        guard http.statusCode == 200 else { return nil }
         return try? JSONDecoder().decode(T.self, from: data)
     }
 

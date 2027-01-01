@@ -13,6 +13,7 @@ enum UITestSupport {
         settings.useCalendar = false
         settings.useReminders = false
         settings.useGitHub = false
+        settings.baseURL = "https://mesh.example.test:8444"
 
         MockMeshProtocol.mode = arguments.contains("-mock-unreachable") ? .unreachable : .reply
         let configuration = URLSessionConfiguration.ephemeral
@@ -25,7 +26,8 @@ enum UITestSupport {
             speaker: SilentSpeaker(),
             client: MeshClient(session: session),
             context: ContextGatherer(settings: settings, eventKit: nil, github: nil),
-            actions: ActionPerformer(eventKit: nil))
+            actions: ActionPerformer(eventKit: nil),
+            audio: SystemAudioSession())
         model.silenceTimeout = .seconds(120)
         return model
     }

@@ -4,12 +4,26 @@ import Testing
 
 final class StubProtocol: URLProtocol, @unchecked Sendable {
     nonisolated(unsafe) static var handler: (@Sendable (URLRequest) -> Result<(Int, Data), URLError>)?
+    /// When set, the stub answers with a 302 to this URL.
+    nonisolated(unsafe) static var redirectTo: URL?
+    nonisolated(unsafe) static var requestCount = 0
     nonisolated(unsafe) static var lastRequest: URLRequest?
     nonisolated(unsafe) static var lastBody: Data?
 
     override class func canInit(with request: URLRequest) -> Bool { true }
     override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
     override func startLoading() {
+        Self.requestCount += 1
+        if let target = Self.redirectTo {
+            let response = HTTPURLResponse(url: request.url!, statusCode: 302, httpVersion: nil,
+                                           headerFields: ["Location": target.absoluteString])!
+            var next = URLRequest(url: target)
+            next.allHTTPHeaderFields = request.allHTTPHeaderFields
+            client?.urlProtocol(self, wasRedirectedTo: next, redirectResponse: response)
+            client?.urlProtocol(self, didReceive: response, cacheStoragePolicy: .notAllowed)
+            client?.urlProtocolDidFinishLoading(self)
+            return
+        }
         Self.lastRequest = request
         Self.lastBody = request.httpBody ?? request.httpBodyStream.map { stream in
             stream.open(); defer { stream.close() }
@@ -44,8 +58,8 @@ struct MeshClientTests {
     }()
 
     @Test(arguments: [
-        ("https://ar8.tailcf8c04.ts.net:8444", "https://ar8.tailcf8c04.ts.net:8444/v1/agents/pa_voice_agent/turn"),
-        ("https://ar8.tailcf8c04.ts.net:8444/", "https://ar8.tailcf8c04.ts.net:8444/v1/agents/pa_voice_agent/turn"),
+        ("https://mesh-host.example-tailnet.ts.net:8444", "https://mesh-host.example-tailnet.ts.net:8444/v1/agents/pa_voice_agent/turn"),
+        ("https://mesh-host.example-tailnet.ts.net:8444/", "https://mesh-host.example-tailnet.ts.net:8444/v1/agents/pa_voice_agent/turn"),
         ("  https://host/base//  ", "https://host/base/v1/agents/pa_voice_agent/turn"),
     ])
     func endpoint(base: String, expected: String) {
@@ -94,9 +108,28 @@ struct MeshClientTests {
         #expect(await failure { _ in .failure(URLError(.timedOut)) } == .timeout)
     }
 
+    @Test func redirectsAreRefusedAndTheTokenStaysPut() async {
+        StubProtocol.redirectTo = URL(string: "https://elsewhere.example/steal")
+        StubProtocol.requestCount = 0
+        defer { StubProtocol.redirectTo = nil }
+        await #expect(throws: MeshClient.Failure.http(302)) {
+            try await client.send(messages: [ChatMessage(role: .user, content: "x")], baseURL: "https://h", token: "t")
+        }
+        #expect(StubProtocol.requestCount == 1)
+    }
+
+    @Test func tlsFailuresHaveTheirOwnCase() {
+        #expect(MeshClient.classify(URLError(.serverCertificateUntrusted)) == .tls)
+        #expect(MeshClient.classify(URLError(.secureConnectionFailed)) == .tls)
+        #expect(MeshClient.classify(URLError(.cannotConnectToHost)) == .offline)
+    }
+
     @Test func refusesWithoutTokenOrHttps() async {
         await #expect(throws: MeshClient.Failure.notConfigured) {
             try await client.send(messages: [], baseURL: "https://h", token: "")
+        }
+        await #expect(throws: MeshClient.Failure.notConfigured) {
+            try await client.send(messages: [], baseURL: "  ", token: "t")
         }
         await #expect(throws: MeshClient.Failure.invalidBaseURL) {
             try await client.send(messages: [], baseURL: "http://h", token: "t")
@@ -116,6 +149,19 @@ struct ActionHelperTests {
         #expect(ActionPerformer.dialable("555 0100;ext=1") == "55501001")
     }
 
+    @Test func githubTokenRules() {
+        #expect(AppSettings.githubTokenProblem("ghp_abcdef") != nil)
+        #expect(AppSettings.githubTokenProblem("gho_abcdef") != nil)
+        #expect(AppSettings.githubTokenProblem("random") != nil)
+        #expect(AppSettings.githubTokenProblem("github_pat_11AAAA") == nil)
+        #expect(AppSettings.githubTokenProblem("") == nil)
+        #expect(GitHubProvider.hasBroadScopes("repo, read:org"))
+        #expect(GitHubProvider.hasBroadScopes("read:org, repo"))
+        #expect(!GitHubProvider.hasBroadScopes("public_repo"))
+        #expect(!GitHubProvider.hasBroadScopes(""))
+        #expect(!GitHubProvider.hasBroadScopes(nil))
+    }
+
     @Test func cardDetailsSayExactlyWhatHappens() {
         let zone = TimeZone(identifier: "America/New_York")!
         let locale = Locale(identifier: "en_US")
@@ -124,5 +170,15 @@ struct ActionHelperTests {
         #expect(ActionDescription.detail(for: .composeMessage(to: "Ana", body: "Late"), timeZone: zone, locale: locale)
                 == "Draft a message to Ana: \u{201C}Late\u{201D}. You send it.")
         #expect(ActionDescription.detail(for: .reply(text: "And tomorrow?")) == "Ask: \u{201C}And tomorrow?\u{201D}")
+        let url = URL(string: "https://docs.steermesh.dev/a/very/long/path?x=1")!
+        #expect(ActionDescription.detail(for: .openURL(url)) == "Open https://docs.steermesh.dev/a/very/long/path?x=1 in Safari")
+        let start = ISO8601Offset.parse("2027-01-02T23:00:00-05:00")!
+        let end = ISO8601Offset.parse("2027-01-03T01:00:00-05:00")!
+        let event = ActionDescription.detail(for: .createEvent(title: "Party", start: start, end: end, location: nil, notes: nil),
+                                             timeZone: zone, locale: locale)
+        #expect(event.contains("Jan 2, 2027") && event.contains("Jan 3, 2027"))
+        let due = ActionDescription.detail(for: .createReminder(title: "Pay", due: start, notes: nil), timeZone: zone, locale: locale)
+        #expect(due.hasSuffix("with an alert then"))
+        #expect(ActionCard.detailLineLimit(.openURL(url)) == nil)
     }
 }

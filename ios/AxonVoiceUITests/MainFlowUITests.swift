@@ -97,4 +97,14 @@ final class MainFlowUITests: XCTestCase {
         XCTAssertTrue(app.buttons["action-retry"].exists)
         screenshot("6-unreachable")
     }
+
+    @MainActor
+    func testWidgetLinkWaitsForATap() {
+        app.launch()
+        XCTAssertTrue(app.buttons["mic"].waitForExistence(timeout: 5))
+        app.open(URL(string: "axonvoice://listen")!)
+        XCTAssertTrue(app.staticTexts["tapToTalk"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.staticTexts["liveTranscript"].exists, "a link must not start the mic")
+        screenshot("7-tap-to-talk")
+    }
 }

@@ -18,7 +18,7 @@ enum ISO8601Offset {
         guard let year = int(1), let month = int(2), let day = int(3),
               let hour = int(4), let minute = int(5) else { return nil }
         let second = int(6) ?? 0
-        guard (1...12).contains(month), (1...31).contains(day), (0...23).contains(hour),
+        guard (2000...2100).contains(year), (1...12).contains(month), (1...31).contains(day), (0...23).contains(hour),
               (0...59).contains(minute), (0...59).contains(second) else { return nil }
 
         var offsetSeconds = 0

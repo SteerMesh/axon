@@ -21,10 +21,12 @@ enum ActionDescription {
         case .reply(let text):
             return "Ask: \u{201C}\(text)\u{201D}"
         case .createReminder(let title, let due, _):
-            if let due { return "Add reminder \u{201C}\(title)\u{201D}, due \(format(due, timeZone, locale))" }
+            if let due {
+                return "Add reminder \u{201C}\(title)\u{201D}, due \(format(due, timeZone, locale)), with an alert then"
+            }
             return "Add reminder \u{201C}\(title)\u{201D}"
         case .createEvent(let title, let start, let end, let location, _):
-            var text = "Add event \u{201C}\(title)\u{201D}, \(format(start, timeZone, locale)) to \(time(end, timeZone, locale))"
+            var text = "Add event \u{201C}\(title)\u{201D}, \(format(start, timeZone, locale)) to \(format(end, timeZone, locale))"
             if let location, !location.isEmpty { text += " at \(location)" }
             return text
         case .composeMessage(let to, let body):
@@ -32,11 +34,11 @@ enum ActionDescription {
         case .call(let to):
             return "Call \(to). iPhone asks before dialling."
         case .openURL(let url):
-            return "Open \(url.host() ?? url.absoluteString) in Safari"
+            return "Open \(url.absoluteString) in Safari"
         case .openPR(let repo, let number):
             return "Open \(repo) #\(number) on GitHub"
         case .copy(let text):
-            return "Copy \u{201C}\(text)\u{201D}"
+            return "Copy \u{201C}\(text)\u{201D} to the clipboard"
         }
     }
 
@@ -46,9 +48,4 @@ enum ActionDescription {
         return date.formatted(style)
     }
 
-    private static func time(_ date: Date, _ zone: TimeZone, _ locale: Locale) -> String {
-        var style = Date.FormatStyle(date: .omitted, time: .shortened, locale: locale)
-        style.timeZone = zone
-        return date.formatted(style)
-    }
 }

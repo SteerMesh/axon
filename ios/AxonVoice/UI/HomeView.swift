@@ -6,6 +6,7 @@ struct HomeView: View {
     @Environment(AppModel.self) private var model
     @Environment(LaunchRouter.self) private var router
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var showSettings = false
     @State private var showRecent = false
     @State private var showKeyboard = false
@@ -18,7 +19,7 @@ struct HomeView: View {
                     NoticeBanner(notice: notice, retry: retryAction)
                         .padding(.horizontal)
                         .padding(.bottom, 8)
-                        .transition(.move(edge: .top).combined(with: .opacity))
+                        .transition(reduceMotion ? .opacity : .move(edge: .top).combined(with: .opacity))
                 }
                 ScrollView {
                     VStack(alignment: .leading, spacing: 20) {
@@ -36,8 +37,8 @@ struct HomeView: View {
                 MicButton()
                     .padding(.vertical, 8)
             }
-            .animation(.default, value: model.notice)
-            .animation(.snappy, value: model.phase)
+            .animation(reduceMotion ? nil : .default, value: model.notice)
+            .animation(reduceMotion ? nil : .snappy, value: model.phase)
             .navigationTitle("Mesh")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -62,6 +63,9 @@ struct HomeView: View {
             .sheet(item: $model.composeRequest) { draft in
                 MessageComposeView(draft: draft).ignoresSafeArea()
             }
+            .fullScreenCover(item: $model.safariURL) { target in
+                SafariView(url: target.url).ignoresSafeArea()
+            }
             .confirmationDialog(model.choice.map { "Which \($0.name)?" } ?? "",
                                 isPresented: Binding(get: { model.choice != nil }, set: { if !$0 { model.choice = nil } }),
                                 titleVisibility: .visible, presenting: model.choice) { choice in
@@ -80,15 +84,15 @@ struct HomeView: View {
             }
         }
         .onAppear {
-            model.startMonitoringNetwork()
+            model.startMonitoring()
             consumeLaunchRequest()
         }
-        .onChange(of: router.listenRequests) { consumeLaunchRequest() }
+        .onChange(of: router.revision) { consumeLaunchRequest() }
         .onChange(of: scenePhase) { _, phase in
-            if phase == .background, model.phase == .listening { model.cancelListening() }
+            if phase == .background, model.phase == .listening || model.phase == .speaking { model.cancelAll() }
         }
         .onOpenURL { url in
-            if url.scheme == "axonvoice", url.host() == "listen" { router.requestListen() }
+            if url.scheme == "axonvoice", url.host() == "listen" { router.requestPrompt() }
         }
     }
 
@@ -98,8 +102,11 @@ struct HomeView: View {
     }
 
     private func consumeLaunchRequest() {
-        guard router.consume() else { return }
-        model.listenFromLaunch()
+        switch router.consume() {
+        case .listen?: model.listenFromIntent()
+        case .prompt?: model.promptFromLink()
+        case nil: break
+        }
     }
 }
 
@@ -142,6 +149,11 @@ private struct StatusArea: View {
                             .foregroundStyle(.secondary)
                             .accessibilityIdentifier("show")
                     }
+                } else if model.promptToTalk {
+                    Text("Tap to talk")
+                        .font(.largeTitle.weight(.bold))
+                        .foregroundStyle(Color.accentColor)
+                        .accessibilityIdentifier("tapToTalk")
                 } else {
                     Text("Hold the mic and talk, or tap it once and speak.")
                         .font(.title2)
@@ -156,6 +168,7 @@ private struct StatusArea: View {
 
 private struct PhaseLabel: View {
     @Environment(AppModel.self) private var model
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         let (text, symbol, color): (String, String, Color) = switch model.phase {
@@ -167,7 +180,8 @@ private struct PhaseLabel: View {
         Label(text, systemImage: symbol)
             .font(.headline)
             .foregroundStyle(color)
-            .symbolEffect(.variableColor.iterative, isActive: model.phase == .listening || model.phase == .speaking)
+            .symbolEffect(.variableColor.iterative,
+                          isActive: !reduceMotion && (model.phase == .listening || model.phase == .speaking))
             .accessibilityIdentifier("phase")
             .accessibilityValue(text)
     }

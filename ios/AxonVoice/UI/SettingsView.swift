@@ -6,20 +6,21 @@ struct SettingsView: View {
     @State private var meshToken = ""
     @State private var githubToken = ""
     @State private var baseURL = ""
+    @State private var githubProblem: String?
 
     var body: some View {
         @Bindable var settings = model.settings
         NavigationStack {
             Form {
                 Section {
-                    TextField("https://host:8444", text: $baseURL)
+                    TextField(MeshClient.baseURLPlaceholder, text: $baseURL)
                         .keyboardType(.URL)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
                         .onSubmit(saveBaseURL)
                         .accessibilityLabel("Mesh address")
                     if !baseURL.isEmpty, MeshClient.endpoint(base: baseURL) == nil {
-                        Text("Use an https address, like \(MeshClient.defaultBaseURL).")
+                        Text("Use an https address, like \(MeshClient.baseURLPlaceholder).")
                             .font(.footnote).foregroundStyle(.red)
                     }
                     SecureField(model.settings.hasMeshToken ? "Token saved (paste to replace)" : "Device token",
@@ -34,7 +35,7 @@ struct SettingsView: View {
                 } header: {
                     Text("Mesh")
                 } footer: {
-                    Text("Requests go to \(MeshClient.endpoint(base: baseURL)?.absoluteString ?? "…"). The token is kept in this iPhone's Keychain.")
+                    Text("Your Mesh server's tailnet address. Requests go to \(MeshClient.endpoint(base: baseURL)?.absoluteString ?? "…"). The token is kept in this iPhone's Keychain.")
                 }
 
                 Section {
@@ -43,13 +44,17 @@ struct SettingsView: View {
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
                         .accessibilityLabel("GitHub token")
+                        .onChange(of: githubToken) { _, value in githubProblem = AppSettings.githubTokenProblem(value) }
+                    if let githubProblem {
+                        Text(githubProblem).font(.footnote).foregroundStyle(.red)
+                    }
                     if model.settings.hasGitHubToken {
                         Button("Remove GitHub token", role: .destructive) { model.settings.setToken(.githubToken, nil) }
                     }
                 } header: {
                     Text("GitHub")
                 } footer: {
-                    Text("A fine-grained token with read-only access to pull requests, metadata and checks lets Mesh see private repos.")
+                    Text("A fine-grained token with read-only access to pull requests, checks and metadata lets Mesh see private repos. Classic tokens are refused.")
                 }
 
                 Section("Context Mesh may use") {
@@ -81,6 +86,7 @@ struct SettingsView: View {
                 }
             }
             .onAppear { baseURL = model.settings.baseURL }
+            .onDisappear(perform: save)
         }
     }
 
@@ -92,7 +98,9 @@ struct SettingsView: View {
     private func save() {
         saveBaseURL()
         if !meshToken.isEmpty { model.settings.setToken(.meshToken, meshToken) }
-        if !githubToken.isEmpty { model.settings.setToken(.githubToken, githubToken) }
+        if !githubToken.isEmpty, AppSettings.githubTokenProblem(githubToken) == nil {
+            model.settings.setToken(.githubToken, githubToken)
+        }
         meshToken = ""
         githubToken = ""
     }

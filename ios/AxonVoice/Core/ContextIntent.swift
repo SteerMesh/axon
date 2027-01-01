@@ -17,12 +17,19 @@ struct ContextNeeds: OptionSet, Sendable, Equatable {
                 term.contains(" ") ? joined.contains(" \(term) ") : words.contains(term)
             }
         }
+        if hits(fullBrief) { return .all }
         var needs: ContextNeeds = []
+        if hits(githubTerms) {
+            // A GitHub or Mesh question: "what's next on mesh", "what merged today" need no
+            // calendar. Only an explicit calendar or reminder word adds those blocks.
+            needs.insert(.github)
+            if hits(calendarTerms.filter { !weakCalendarTerms.contains($0) }) { needs.insert(.calendar) }
+            if hits(reminderTerms) { needs.insert(.reminders) }
+            return needs
+        }
         if hits(overview) { needs = [.calendar, .reminders] }
         if hits(calendarTerms) { needs.insert(.calendar) }
         if hits(reminderTerms) { needs.insert(.reminders) }
-        if hits(githubTerms) { needs.insert(.github) }
-        if hits(fullBrief) { needs = .all }
         return needs
     }
 
@@ -38,6 +45,8 @@ struct ContextNeeds: OptionSet, Sendable, Equatable {
         "busy", "free", "todo", "to-do", "agenda", "what's next", "whats next",
         "dia", "tarde", "manana", "noche", "pendientes", "planifica", "planificar", "siguiente", "ocupado", "libre",
     ]
+    /// Time words that suggest the calendar on their own, but not in a GitHub question.
+    private static let weakCalendarTerms: Set<String> = ["when", "today", "tomorrow", "hoy", "cuando"]
     private static let calendarTerms = [
         "calendar", "meeting", "meetings", "schedule", "event", "events", "appointment", "calls",
         "today", "tomorrow", "when", "standup", "lunch", "dinner",
@@ -53,7 +62,7 @@ struct ContextNeeds: OptionSet, Sendable, Equatable {
         "bb-site", "steermesh", "commit", "commits", "pipeline", "revision", "despliegue",
     ]
     private static let fullBrief = [
-        "brief", "briefing", "catch me up", "status", "summary", "overview", "what's up", "whats up",
-        "resumen", "ponme al dia", "estado",
+        "brief", "briefing", "catch me up", "summary", "overview", "what's up", "whats up",
+        "resumen", "ponme al dia",
     ]
 }

@@ -9,6 +9,7 @@ protocol SpeechListening: AnyObject {
     func start(locale: Locale, onPartial: @escaping @MainActor (String) -> Void) async throws(ListenError)
     /// Stops and returns the final transcript.
     func stop() async -> String
+    /// Stops at once, including a `start` still in progress (which then throws `.cancelled`).
     func cancel()
 }
 
@@ -16,12 +17,14 @@ enum ListenError: Error, Equatable {
     case speechDenied
     case microphoneDenied
     case unavailable(String)
+    case cancelled
 
     var message: String {
         switch self {
         case .speechDenied: "Speech recognition is off for Mesh. Turn it on in Settings."
         case .microphoneDenied: "The microphone is off for Mesh. Turn it on in Settings."
         case .unavailable(let why): why
+        case .cancelled: "Cancelled."
         }
     }
 }
@@ -34,10 +37,18 @@ private let log = Logger(subsystem: "com.brainbreaking.axon.voice", category: "s
 @MainActor
 final class SystemSpeechListener: SpeechListening {
     private var engine: (any ListenEngine)?
+    /// Bumped by every start, stop and cancel; a start that sees a newer value aborts.
+    private var generation = 0
+
+    private func check(_ id: Int) throws(ListenError) {
+        guard id == generation, !Task.isCancelled else { throw .cancelled }
+    }
 
     func start(locale: Locale, onPartial: @escaping @MainActor (String) -> Void) async throws(ListenError) {
         cancel()
+        let id = generation
         try await Self.requestPermissions()
+        try check(id)
         do {
             try AudioSessionController.activateForListening()
         } catch {
@@ -45,18 +56,26 @@ final class SystemSpeechListener: SpeechListening {
         }
 
         if let analyzerLocale = await AnalyzerEngine.installedLocale(for: locale) {
+            try check(id)
             let analyzer = AnalyzerEngine()
+            engine = analyzer   // so cancel() during start tears it down
             do {
                 try await analyzer.start(locale: analyzerLocale, onPartial: onPartial)
-                engine = analyzer
+                try check(id)
                 log.info("listening with SpeechAnalyzer")
                 return
+            } catch let error as ListenError where error == .cancelled {
+                analyzer.cancel()
+                throw .cancelled
             } catch {
-                log.error("SpeechAnalyzer failed, falling back: \(String(describing: error), privacy: .public)")
-                _ = await analyzer.stopAndFinish()
+                log.error("SpeechAnalyzer failed, falling back: \(String(describing: error), privacy: .private)")
+                analyzer.cancel()
+                if engine === analyzer { engine = nil }
+                try check(id)
             }
         } else {
             AnalyzerEngine.requestModelDownload(for: locale)
+            try check(id)
         }
 
         let recognizer = RecognizerEngine()
@@ -66,13 +85,14 @@ final class SystemSpeechListener: SpeechListening {
     }
 
     func stop() async -> String {
+        generation += 1
         guard let engine else { return "" }
         self.engine = nil
-        let text = await engine.stopAndFinish()
-        return text
+        return await engine.stopAndFinish()
     }
 
     func cancel() {
+        generation += 1
         engine?.cancel()
         engine = nil
     }
@@ -256,7 +276,7 @@ private final class AnalyzerEngine: ListenEngine {
                     onPartial(self.transcript)
                 }
             } catch {
-                log.error("transcriber results ended: \(String(describing: error), privacy: .public)")
+                log.error("transcriber results ended: \(String(describing: error), privacy: .private)")
             }
         }
 

@@ -1,15 +1,23 @@
 import Foundation
 import os
 
+/// Sends one turn to the Mesh agent endpoint.
+protocol MeshTurnSending: Sendable {
+    func send(messages: [ChatMessage], baseURL: String, token: String) async throws(MeshClient.Failure) -> MeshClient.Response
+}
+
 /// Calls `POST {base}/v1/agents/pa_voice_agent/turn` with `{ messages }` and reads
 /// `{ reply, model, usage }` (the bb-site `functions/agents/backend.js` shape).
-struct MeshClient: Sendable {
+struct MeshClient: MeshTurnSending {
     static let agent = "pa_voice_agent"
-    static let defaultBaseURL = "https://ar8.tailcf8c04.ts.net:8444"
+    /// No default host: the owner enters their own tailnet address in Settings.
+    static let defaultBaseURL = ""
+    static let baseURLPlaceholder = "https://<your-host>.<tailnet>.ts.net:8444"
 
     enum Failure: Error, Equatable {
         case notConfigured
         case invalidBaseURL
+        case tls                // certificate not trusted or TLS handshake failed
         case offline            // no network path, host unreachable, DNS failure (Tailscale down)
         case timeout
         case unauthorized       // 401 / 403: token missing, wrong or revoked
@@ -45,7 +53,8 @@ struct MeshClient: Sendable {
     }
 
     func send(messages: [ChatMessage], baseURL: String, token: String) async throws(Failure) -> Response {
-        guard !token.isEmpty else { throw .notConfigured }
+        guard !token.isEmpty,
+              !baseURL.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { throw .notConfigured }
         guard let url = Self.endpoint(base: baseURL) else { throw .invalidBaseURL }
 
         var request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: timeout)
@@ -87,6 +96,10 @@ struct MeshClient: Sendable {
         case .timedOut: return .timeout
         case .userAuthenticationRequired: return .unauthorized
         case .httpTooManyRedirects, .redirectToNonExistentLocation: return .badResponse
+        case .secureConnectionFailed, .serverCertificateHasBadDate, .serverCertificateUntrusted,
+             .serverCertificateHasUnknownRoot, .serverCertificateNotYetValid, .clientCertificateRejected,
+             .clientCertificateRequired, .appTransportSecurityRequiresSecureConnection:
+            return .tls
         default: return .offline
         }
     }
@@ -106,7 +119,8 @@ extension MeshClient.Failure {
     /// Short spoken sentence for the failure.
     var spoken: String {
         switch self {
-        case .notConfigured: "I'm not set up yet. Add your Mesh token in Settings."
+        case .notConfigured: "I'm not set up yet. Add your Mesh address and token in Settings."
+        case .tls: "I can't make a secure connection to Mesh. Check the address in Settings."
         case .invalidBaseURL: "The Mesh address in Settings isn't a valid https address."
         case .offline: "I can't reach Mesh. Check that Tailscale is connected."
         case .timeout: "Mesh is taking too long to answer. Try again."

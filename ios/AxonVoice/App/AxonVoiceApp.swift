@@ -18,22 +18,28 @@ struct AxonVoiceApp: App {
     }
 }
 
-/// Launch requests from Siri, Shortcuts, the Action Button and the widget. The App Intent
-/// runs in the app process, so a shared counter is enough.
+/// Launch requests. The App Intent (Siri, Shortcuts, the Action Button) runs in the app
+/// process and asks to listen at once; a deep link or the widget only asks the screen to
+/// invite a tap, since opening a URL is not consent to record.
 @MainActor
 @Observable
 final class LaunchRouter {
+    enum Request: Equatable { case listen, prompt }
+
     static let shared = LaunchRouter()
-    private(set) var listenRequests = 0
-    @ObservationIgnored private var handled = 0
+    private(set) var revision = 0
+    @ObservationIgnored private var pending: Request?
 
-    func requestListen() { listenRequests += 1 }
+    func requestListen() { pending = .listen; revision += 1 }
+    func requestPrompt() {
+        if pending != .listen { pending = .prompt }
+        revision += 1
+    }
 
-    /// True once per pending request.
-    func consume() -> Bool {
-        guard handled < listenRequests else { return false }
-        handled = listenRequests
-        return true
+    /// The pending request, once.
+    func consume() -> Request? {
+        defer { pending = nil }
+        return pending
     }
 }
 
@@ -53,6 +59,7 @@ enum AppEnvironment {
         configuration.urlCache = nil
         let session = URLSession(configuration: configuration)
         let secrets = settings.secrets
+        let audio = SystemAudioSession()
         let github = GitHubProvider(session: session, tokenSource: { secrets.read(.githubToken) })
         return AppModel(
             settings: settings,
@@ -60,6 +67,7 @@ enum AppEnvironment {
             speaker: SystemSpeechSpeaker(),
             client: MeshClient(session: session),
             context: ContextGatherer(settings: settings, eventKit: eventKit, github: github),
-            actions: ActionPerformer(eventKit: eventKit))
+            actions: ActionPerformer(eventKit: eventKit),
+            audio: audio)
     }
 }

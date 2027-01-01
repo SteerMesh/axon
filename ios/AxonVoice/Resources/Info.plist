@@ -34,17 +34,17 @@
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>NSCalendarsFullAccessUsageDescription</key>
-	<string>Mesh reads today's and tomorrow's events when you ask about your day, and adds events only after you tap Add.</string>
+	<string>When you ask about your day, Mesh reads today's and tomorrow's events and sends them to your own Mesh server with your request. It adds events only after you tap Add.</string>
 	<key>NSCalendarsWriteOnlyAccessUsageDescription</key>
 	<string>Mesh adds events to your calendar only after you tap Add.</string>
 	<key>NSContactsUsageDescription</key>
-	<string>Mesh looks up a contact's phone number or email when you tap Call or Message on a card.</string>
+	<string>When you tap Call or Message on a card, Mesh looks up that contact's number or email on this iPhone. Contacts are not sent anywhere.</string>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>Mesh listens through the microphone only while you hold or tap the mic button.</string>
+	<string>Mesh listens only while you hold or tap the mic button, or right after you start it from Siri, Shortcuts or the Action Button. Opening Mesh from its widget waits for you to tap the mic.</string>
 	<key>NSRemindersFullAccessUsageDescription</key>
-	<string>Mesh reads your open reminders when you ask about them, and adds reminders only after you tap Add.</string>
+	<string>When you ask about your tasks, Mesh reads your open reminders and sends them to your own Mesh server with your request. It adds reminders only after you tap Add.</string>
 	<key>NSSpeechRecognitionUsageDescription</key>
-	<string>Mesh turns what you say into text on this iPhone so it can answer you. Your voice is not sent anywhere.</string>
+	<string>Mesh turns what you say into text on this iPhone. The text of your request is then sent to your own Mesh server to get an answer.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

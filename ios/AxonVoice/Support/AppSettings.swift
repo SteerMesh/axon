@@ -19,6 +19,8 @@ final class AppSettings {
 
     @ObservationIgnored private let defaults: UserDefaults
     @ObservationIgnored let secrets: any SecretStore
+    /// Called after the GitHub token is saved or removed (the status cache is dropped).
+    @ObservationIgnored var onGitHubTokenChange: (@MainActor () -> Void)?
 
     var baseURL: String { didSet { defaults.set(baseURL, forKey: "baseURL") } }
     var language: SpeechLanguage { didSet { defaults.set(language.rawValue, forKey: "language") } }
@@ -50,6 +52,20 @@ final class AppSettings {
         secrets.write(key, value: value)
         hasMeshToken = secrets.read(.meshToken) != nil
         hasGitHubToken = secrets.read(.githubToken) != nil
+        if key == .githubToken { onGitHubTokenChange?() }
+    }
+
+    /// Why a GitHub token is refused, or nil when it may be saved. Classic personal access
+    /// tokens (`ghp_`) and OAuth tokens (`gho_`) can carry broad scopes, so only
+    /// fine-grained tokens (`github_pat_`) are accepted.
+    nonisolated static func githubTokenProblem(_ raw: String) -> String? {
+        let token = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        if token.isEmpty { return nil }
+        if token.hasPrefix("ghp_") || token.hasPrefix("gho_") || token.hasPrefix("ghu_") || token.hasPrefix("ghs_") {
+            return "That's a classic token. Create a fine-grained, read-only token instead."
+        }
+        guard token.hasPrefix("github_pat_") else { return "That doesn't look like a fine-grained GitHub token." }
+        return nil
     }
 
     /// The speech locale: the chosen one, or the device's if it is Spanish, else en-US.

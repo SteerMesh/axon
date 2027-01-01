@@ -1,3 +1,4 @@
+import AVFoundation
 import Foundation
 import Network
 import Observation
@@ -7,6 +8,11 @@ import UIKit
 private let log = Logger(subsystem: "com.brainbreaking.axon.voice", category: "turn")
 
 /// The voice loop: listen, think (context + mesh turn), speak, then offer action cards.
+///
+/// Every flow (one listen-think-speak cycle, or one tapped follow-up) has an id. Any
+/// user interruption or cancel bumps `flow`, and every async step re-checks its id after
+/// each suspension, so a stale step can never change the phase, speak, or leave the
+/// microphone or audio session running.
 @MainActor
 @Observable
 final class AppModel {
@@ -35,9 +41,12 @@ final class AppModel {
     private(set) var isNetworkOffline = false
     private(set) var recent: [RecentTurn] = []
     private(set) var thinkingSince: Date?
+    /// Set by a deep link or widget launch: the screen invites a tap instead of listening.
+    private(set) var promptToTalk = false
     var toast: String?
     var pendingConfirmation: PAAction?
     var composeRequest: MessageDraft?
+    var safariURL: SafariTarget?
     var choice: RecipientChoice?
 
     /// True when the current listening session was started by a tap (it auto-stops on
@@ -49,25 +58,34 @@ final class AppModel {
     let settings: AppSettings
     let listener: any SpeechListening
     let speaker: any SpeechSpeaking
-    let client: MeshClient
+    let client: any MeshTurnSending
     let context: ContextGatherer
     let actions: ActionPerformer
+    let audio: any AudioSessionControlling
 
     @ObservationIgnored private var history = ConversationHistory()
+    @ObservationIgnored private(set) var flow = 0
+    @ObservationIgnored private var startTask: Task<Void, Never>?
+    @ObservationIgnored private var finishTask: Task<Void, Never>?
     @ObservationIgnored private var turnTask: Task<Void, Never>?
+    @ObservationIgnored private var speakTask: Task<Void, Never>?
     @ObservationIgnored private var silenceTask: Task<Void, Never>?
     @ObservationIgnored private var pathMonitor: NWPathMonitor?
-    @ObservationIgnored private var listenGeneration = 0
+    @ObservationIgnored private var interruptionTask: Task<Void, Never>?
+    @ObservationIgnored private var warnedAboutGitHubScopes = false
     @ObservationIgnored var silenceTimeout: Duration = .seconds(2)
 
     init(settings: AppSettings, listener: any SpeechListening, speaker: any SpeechSpeaking,
-         client: MeshClient, context: ContextGatherer, actions: ActionPerformer) {
+         client: any MeshTurnSending, context: ContextGatherer, actions: ActionPerformer,
+         audio: any AudioSessionControlling) {
         self.settings = settings
         self.listener = listener
         self.speaker = speaker
         self.client = client
         self.context = context
         self.actions = actions
+        self.audio = audio
+        settings.onGitHubTokenChange = { [weak context] in context?.invalidateGitHub() }
     }
 
     /// Default follow-ups shown when there is no current reply (client-side `reply` actions).
@@ -84,9 +102,9 @@ final class AppModel {
         return Self.quickActions
     }
 
-    // MARK: Network path
+    // MARK: Monitoring
 
-    func startMonitoringNetwork() {
+    func startMonitoring() {
         guard pathMonitor == nil else { return }
         let monitor = NWPathMonitor()
         monitor.pathUpdateHandler = Self.pathHandler { [weak self] satisfied in
@@ -97,6 +115,14 @@ final class AppModel {
         }
         monitor.start(queue: DispatchQueue(label: "axon.voice.path"))
         pathMonitor = monitor
+
+        // A call, Siri or an alarm interrupts the audio session: stop cleanly.
+        interruptionTask = Task { [weak self] in
+            for await began in Self.interruptions() {
+                guard let self else { return }
+                if began, self.phase == .listening || self.phase == .speaking { self.cancelAll() }
+            }
+        }
     }
 
     nonisolated private static func pathHandler(
@@ -108,19 +134,30 @@ final class AppModel {
         }
     }
 
+    nonisolated private static func interruptions() -> AsyncStream<Bool> {
+        AsyncStream { continuation in
+            let observer = NotificationCenter.default.addObserver(
+                forName: AVAudioSession.interruptionNotification, object: nil, queue: nil
+            ) { note in
+                let raw = note.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt
+                continuation.yield(raw == AVAudioSession.InterruptionType.began.rawValue)
+            }
+            nonisolated(unsafe) let token = observer
+            continuation.onTermination = { _ in NotificationCenter.default.removeObserver(token) }
+        }
+    }
+
     // MARK: Mic
 
     /// Touch down on the mic.
     func micDown() {
+        promptToTalk = false
         switch phase {
-        case .idle:
-            startListening(tap: false)
-        case .speaking:
+        case .idle, .speaking:
             // Tapping while speaking interrupts and listens again.
-            speaker.stop()
             startListening(tap: false)
         case .thinking:
-            cancelTurn()
+            cancelAll()
         case .listening:
             break
         }
@@ -138,55 +175,99 @@ final class AppModel {
         }
     }
 
+    /// The press ended without a touch-up (system alert, call, Control Center). A hold in
+    /// progress is abandoned; a tap-mode session keeps going.
+    func micGestureCancelled() {
+        if phase == .listening, !tapMode { cancelAll() }
+    }
+
     /// VoiceOver activation and keyboard: a plain toggle.
     func micToggle() {
+        promptToTalk = false
         switch phase {
-        case .idle: startListening(tap: true)
+        case .idle, .speaking: startListening(tap: true)
         case .listening: finishListening()
-        case .speaking: speaker.stop(); startListening(tap: true)
-        case .thinking: cancelTurn()
+        case .thinking: cancelAll()
         }
     }
 
-    /// Siri, Shortcuts, the Action Button and the widget open the app straight into listening.
-    func listenFromLaunch() {
+    /// The "Ask Mesh" App Intent (Siri, Shortcuts, the Action Button): the user's gesture
+    /// was the invocation, so listening starts at once.
+    func listenFromIntent() {
+        switch phase {
+        case .thinking, .listening: return
+        case .idle, .speaking: startListening(tap: true)
+        }
+    }
+
+    /// A deep link or the widget: no listening without a tap in the app.
+    func promptFromLink() {
+        guard phase == .idle || phase == .speaking else { return }
+        if phase == .speaking { cancelAll() }
+        promptToTalk = true
+    }
+
+    /// Replaces whatever is running with a new flow, without touching the audio session.
+    private func beginFlow() -> Int {
+        flow += 1
+        silenceTask?.cancel()
+        startTask?.cancel()
+        finishTask?.cancel()
+        turnTask?.cancel()
+        speakTask?.cancel()
+        if phase == .listening { listener.cancel() }
         if phase == .speaking { speaker.stop() }
-        if phase == .thinking { return }
-        if phase != .listening { startListening(tap: true) }
+        thinkingSince = nil
+        return flow
+    }
+
+    /// Stops everything (mic, request, speech) and releases the audio session.
+    func cancelAll() {
+        _ = beginFlow()
+        listener.cancel()
+        speaker.stop()
+        phase = .idle
+        audio.deactivate()
     }
 
     private func startListening(tap: Bool) {
-        turnTask?.cancel()
+        let id = beginFlow()
         notice = isNetworkOffline ? .offline : nil
         tapMode = tap
         liveTranscript = ""
         phase = .listening
-        listenGeneration += 1
-        let generation = listenGeneration
-        Task { [weak self] in
+        startTask = Task { [weak self] in
             guard let self else { return }
             do throws(ListenError) {
                 try await listener.start(locale: settings.speechLocale) { [weak self] text in
-                    guard let self, self.listenGeneration == generation, self.phase == .listening else { return }
+                    guard let self, self.flow == id, self.phase == .listening else { return }
                     self.liveTranscript = text
                     if self.tapMode { self.armSilenceTimer() }
                 }
-                if tap { armSilenceTimer(initial: true) }
             } catch {
-                guard listenGeneration == generation else { return }
+                guard flow == id else { return }
+                if error == .cancelled { phase = .idle; audio.deactivate(); return }
                 phase = .idle
                 notice = .problem(error.message)
-                await speakIfEnabled(error.message)
+                speak(error.message, flow: id)
+                return
             }
+            // Cancelled or replaced while the mic was starting: make sure it stops.
+            guard flow == id, phase == .listening else {
+                if phase != .listening { listener.cancel() }
+                return
+            }
+            if tapMode { armSilenceTimer(initial: true) }
         }
     }
 
     private func armSilenceTimer(initial: Bool = false) {
         silenceTask?.cancel()
+        let id = flow
         let timeout = initial ? silenceTimeout * 3 : silenceTimeout
         silenceTask = Task { [weak self] in
             try? await Task.sleep(for: timeout)
-            guard !Task.isCancelled, let self, self.phase == .listening, self.tapMode else { return }
+            guard !Task.isCancelled, let self, self.flow == id, self.phase == .listening, self.tapMode else { return }
             self.finishListening()
         }
     }
@@ -194,29 +275,23 @@ final class AppModel {
     func finishListening() {
         guard phase == .listening else { return }
         silenceTask?.cancel()
-        listenGeneration += 1
+        let id = flow
         phase = .thinking
         thinkingSince = Date()
-        Task {
+        finishTask = Task { [weak self] in
+            guard let self else { return }
             let final = await listener.stop()
+            guard flow == id, !Task.isCancelled else { return }
             let text = final.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? liveTranscript : final
             liveTranscript = text
             guard !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
                 phase = .idle
                 thinkingSince = nil
-                AudioSessionController.deactivate()
+                audio.deactivate()
                 return
             }
             send(text)
         }
-    }
-
-    func cancelListening() {
-        silenceTask?.cancel()
-        listenGeneration += 1
-        listener.cancel()
-        phase = .idle
-        AudioSessionController.deactivate()
     }
 
     // MARK: Turns
@@ -225,29 +300,25 @@ final class AppModel {
     func send(_ text: String) {
         let request = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !request.isEmpty else { return }
-        if phase == .speaking { speaker.stop() }
-        if phase == .listening { cancelListening() }
-        turnTask?.cancel()
+        promptToTalk = false
+        let id = beginFlow()
         lastRequest = request
         liveTranscript = request
         reply = nil
         phase = .thinking
         thinkingSince = Date()
-        turnTask = Task { await runTurn(request) }
+        turnTask = Task { [weak self] in await self?.runTurn(request, flow: id) }
     }
 
-    func cancelTurn() {
-        turnTask?.cancel()
-        turnTask = nil
-        phase = .idle
-        thinkingSince = nil
-    }
-
-    private func runTurn(_ request: String) async {
+    private func runTurn(_ request: String, flow id: Int) async {
         let snapshot = await context.snapshot(for: request)
+        guard flow == id, !Task.isCancelled else { return }
+        if context.githubTokenTooBroad, !warnedAboutGitHubScopes {
+            warnedAboutGitHubScopes = true
+            toast = "Your GitHub token can write to repos. Use a fine-grained read-only token."
+        }
         let message = ContextBuilder.build(request: request, context: snapshot)
         let outgoing = history.outgoing(newUserMessage: message)
-        guard !Task.isCancelled else { return }
 
         let result: Result<MeshClient.Response, MeshClient.Failure>
         do {
@@ -256,7 +327,7 @@ final class AppModel {
         } catch {
             result = .failure(error)
         }
-        guard !Task.isCancelled else { return }
+        guard flow == id, !Task.isCancelled else { return }
         thinkingSince = nil
 
         switch result {
@@ -267,50 +338,47 @@ final class AppModel {
                 parsed = try ReplyValidator.validate(response.reply)
                 history.record(request: request, reply: response.reply)
             } catch {
-                log.error("invalid pa-reply: \(String(describing: error), privacy: .public)")
+                log.error("invalid pa-reply: \(String(describing: error), privacy: .private)")
                 parsed = .fallback
             }
-            show(parsed, for: request)
+            reply = parsed
+            recent.insert(RecentTurn(request: request, say: parsed.say, at: Date()), at: 0)
+            if recent.count > ConversationHistory.maxTurns { recent.removeLast(recent.count - ConversationHistory.maxTurns) }
+            speak(parsed.say, flow: id)
         case .failure(.cancelled):
             phase = .idle
+            audio.deactivate()
         case .failure(let failure):
-            log.error("turn failed: \(String(describing: failure), privacy: .public)")
-            switch failure {
-            case .offline: notice = isNetworkOffline ? .offline : .unreachable
-            case .notConfigured, .invalidBaseURL, .unauthorized: notice = .problem(failure.spoken)
-            default: notice = .problem(failure.spoken)
-            }
+            log.error("turn failed: \(failure.caseName, privacy: .public)")
+            notice = failure == .offline ? (isNetworkOffline ? .offline : .unreachable) : .problem(failure.spoken)
             reply = PAReply(say: failure.spoken, show: nil, actions: [
                 PAAction(id: "retry", label: "Try again", kind: .reply(text: request)),
             ])
-            phase = .idle
-            await speakIfEnabled(failure.spoken)
+            speak(failure.spoken, flow: id)
         }
     }
 
-    private func show(_ parsed: PAReply, for request: String) {
-        reply = parsed
-        recent.insert(RecentTurn(request: request, say: parsed.say, at: Date()), at: 0)
-        if recent.count > ConversationHistory.maxTurns { recent.removeLast(recent.count - ConversationHistory.maxTurns) }
-        Task { await speakIfEnabled(parsed.say) }
-    }
-
-    private func speakIfEnabled(_ text: String) async {
-        guard settings.speakReplies else { phase = .idle; return }
-        phase = .speaking
-        await speaker.speak(text, preferredLanguage: settings.speechLocale.identifier(.bcp47))
-        if phase == .speaking {
+    /// Speaks `text` for flow `id`; ends in `.idle` with the audio session released,
+    /// unless the flow was replaced in the meantime.
+    private func speak(_ text: String, flow id: Int) {
+        guard flow == id else { return }
+        guard settings.speakReplies else {
             phase = .idle
-            AudioSessionController.deactivate()
+            audio.deactivate()
+            return
+        }
+        phase = .speaking
+        speakTask = Task { [weak self] in
+            guard let self else { return }
+            await speaker.speak(text, preferredLanguage: settings.speechLocale.identifier(.bcp47))
+            guard flow == id else { return }
+            phase = .idle
+            audio.deactivate()
         }
     }
 
     func stopSpeaking() {
-        speaker.stop()
-        if phase == .speaking {
-            phase = .idle
-            AudioSessionController.deactivate()
-        }
+        if phase == .speaking { cancelAll() }
     }
 
     /// Forgets the conversation (the history sent as context and the recent list).
@@ -322,20 +390,22 @@ final class AppModel {
         liveTranscript = ""
     }
 
+    /// Messages sent as context on the next turn (for tests).
+    var historyCount: Int { history.messages.count }
+
     // MARK: Actions (nothing runs without a tap)
 
     func tap(_ action: PAAction) {
         switch action.kind {
         case .reply(let text):
             send(text)
-        case .copy(let text):
-            actions.copy(text)
-            toast = "Copied"
         case .openURL(let url):
-            actions.open(url)
+            stopSpeaking()
+            safariURL = SafariTarget(url: url)
         case .openPR(let repo, let number):
-            if let url = PAAction.Kind.pullRequestURL(repo: repo, number: number) { actions.open(url) }
-        case .createReminder, .createEvent:
+            stopSpeaking()
+            if let url = PAAction.Kind.pullRequestURL(repo: repo, number: number) { safariURL = SafariTarget(url: url) }
+        case .createReminder, .createEvent, .copy:
             stopSpeaking()
             pendingConfirmation = action
         case .composeMessage(let to, let body):
@@ -357,6 +427,9 @@ final class AppModel {
             case .createEvent(let title, let start, let end, let location, let notes):
                 try await actions.addEvent(title: title, start: start, end: end, location: location, notes: notes)
                 toast = "Event added"
+            case .copy(let text):
+                actions.copy(text)
+                toast = "Copied"
             default:
                 break
             }
@@ -398,8 +471,7 @@ final class AppModel {
         if actions.canSendText {
             composeRequest = MessageDraft(recipient: recipient, body: body)
         } else {
-            actions.copy(body)
-            toast = "Messages isn't available here. The message was copied."
+            toast = "Messages isn't available on this device."
         }
     }
 }
@@ -410,10 +482,32 @@ struct MessageDraft: Identifiable, Equatable {
     var body: String
 }
 
+struct SafariTarget: Identifiable, Equatable {
+    let id = UUID()
+    var url: URL
+}
+
 struct RecipientChoice: Identifiable, Equatable {
     enum Purpose: Equatable { case call, message(body: String) }
     let id = UUID()
     var name: String
     var candidates: [Recipient]
     var purpose: Purpose
+}
+
+extension MeshClient.Failure {
+    /// The case name only, safe to log publicly.
+    var caseName: String {
+        switch self {
+        case .notConfigured: "notConfigured"
+        case .invalidBaseURL: "invalidBaseURL"
+        case .tls: "tls"
+        case .offline: "offline"
+        case .timeout: "timeout"
+        case .unauthorized: "unauthorized"
+        case .http(let code): "http_\(code)"
+        case .badResponse: "badResponse"
+        case .cancelled: "cancelled"
+        }
+    }
 }

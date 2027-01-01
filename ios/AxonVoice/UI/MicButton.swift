@@ -5,7 +5,9 @@ import SwiftUI
 struct MicButton: View {
     @Environment(AppModel.self) private var model
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.scenePhase) private var scenePhase
     @State private var pressStart: Date?
+    @GestureState private var isPressed = false
     @State private var pulse = false
 
     private let size: CGFloat = 128
@@ -30,12 +32,13 @@ struct MicButton: View {
             Image(systemName: symbol)
                 .font(.system(size: 48, weight: .semibold))
                 .foregroundStyle(.white)
-                .contentTransition(.symbolEffect(.replace))
+                .contentTransition(reduceMotion ? .identity : .symbolEffect(.replace))
         }
         .frame(width: size * 1.38, height: size * 1.38)
         .contentShape(Circle())
         .gesture(
             DragGesture(minimumDistance: 0)
+                .updating($isPressed) { _, state, _ in state = true }
                 .onChanged { _ in
                     guard pressStart == nil else { return }
                     pressStart = Date()
@@ -47,13 +50,29 @@ struct MicButton: View {
                     model.micUp(held: held)
                 }
         )
+        // A system alert, call or Control Center cancels the gesture without onEnded;
+        // GestureState resets by itself, and the press is abandoned here.
+        .onChange(of: isPressed) { _, pressed in
+            if !pressed { abandonPress() }
+        }
+        .onChange(of: scenePhase) { _, phase in
+            if phase != .active { abandonPress() }
+        }
+        .onDisappear { abandonPress() }
         .accessibilityElement()
         .accessibilityAddTraits(.isButton)
         .accessibilityLabel(accessibilityLabel)
+        .accessibilityValue(accessibilityValue)
         .accessibilityHint(accessibilityHint)
         .accessibilityIdentifier("mic")
         .accessibilityAction { model.micToggle() }
-        .animation(.snappy, value: pressStart)
+        .animation(reduceMotion ? nil : .snappy, value: pressStart)
+    }
+
+    private func abandonPress() {
+        guard pressStart != nil else { return }
+        pressStart = nil
+        model.micGestureCancelled()
     }
 
     private var fill: Color {
@@ -76,10 +95,19 @@ struct MicButton: View {
 
     private var accessibilityLabel: String {
         switch model.phase {
-        case .idle: "Talk to Mesh"
-        case .listening: "Stop listening and send"
-        case .thinking: "Cancel"
-        case .speaking: "Interrupt"
+        case .idle: "Talk to Mesh, starts listening"
+        case .listening: "Send what you said"
+        case .thinking: "Cancel the request"
+        case .speaking: "Interrupt and listen"
+        }
+    }
+
+    private var accessibilityValue: String {
+        switch model.phase {
+        case .idle: "Ready"
+        case .listening: model.liveTranscript.isEmpty ? "Listening" : "Heard: \(model.liveTranscript)"
+        case .thinking: "Thinking"
+        case .speaking: "Speaking"
         }
     }
 

@@ -1,5 +1,17 @@
 import AVFoundation
 
+/// What the voice loop needs from the audio session; tests substitute a recorder.
+@MainActor
+protocol AudioSessionControlling: AnyObject {
+    /// Ends the app's audio so ducked music comes back.
+    func deactivate()
+}
+
+@MainActor
+final class SystemAudioSession: AudioSessionControlling {
+    func deactivate() { AudioSessionController.deactivate() }
+}
+
 /// The app's audio session: record-and-play while listening, spoken-audio playback while
 /// speaking, deactivated (letting other audio resume) when idle. All changes go through
 /// one serial queue so a late deactivation can never undo a newer activation.

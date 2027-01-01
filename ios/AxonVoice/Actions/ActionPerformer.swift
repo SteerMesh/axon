@@ -25,12 +25,6 @@ final class ActionPerformer {
         UIPasteboard.general.string = text
     }
 
-    /// Opens in Safari (https only; the validator already enforced the allowlist).
-    func open(_ url: URL) {
-        guard url.scheme == "https" else { return }
-        openURL(url)
-    }
-
     var canSendText: Bool { MFMessageComposeViewController.canSendText() }
 
     func call(_ number: String) {

@@ -54,12 +54,12 @@ targets:
           - CFBundleURLName: com.brainbreaking.axon.voice
             CFBundleURLSchemes:
               - axonvoice
-        NSSpeechRecognitionUsageDescription: Mesh turns what you say into text on this iPhone so it can answer you. Your voice is not sent anywhere.
-        NSMicrophoneUsageDescription: Mesh listens through the microphone only while you hold or tap the mic button.
-        NSCalendarsFullAccessUsageDescription: Mesh reads today's and tomorrow's events when you ask about your day, and adds events only after you tap Add.
+        NSSpeechRecognitionUsageDescription: Mesh turns what you say into text on this iPhone. The text of your request is then sent to your own Mesh server to get an answer.
+        NSMicrophoneUsageDescription: Mesh listens only while you hold or tap the mic button, or right after you start it from Siri, Shortcuts or the Action Button. Opening Mesh from its widget waits for you to tap the mic.
+        NSCalendarsFullAccessUsageDescription: When you ask about your day, Mesh reads today's and tomorrow's events and sends them to your own Mesh server with your request. It adds events only after you tap Add.
         NSCalendarsWriteOnlyAccessUsageDescription: Mesh adds events to your calendar only after you tap Add.
-        NSRemindersFullAccessUsageDescription: Mesh reads your open reminders when you ask about them, and adds reminders only after you tap Add.
-        NSContactsUsageDescription: Mesh looks up a contact's phone number or email when you tap Call or Message on a card.
+        NSRemindersFullAccessUsageDescription: When you ask about your tasks, Mesh reads your open reminders and sends them to your own Mesh server with your request. It adds reminders only after you tap Add.
+        NSContactsUsageDescription: When you tap Call or Message on a card, Mesh looks up that contact's number or email on this iPhone. Contacts are not sent anywhere.
   AxonVoiceWidget:
     type: app-extension
     platform: iOS

@@ -38,6 +38,15 @@ struct ActionGrid: View {
 }
 
 struct ActionCard: View {
+    /// Links show in full. Copy and message texts are shown in full in their confirm or
+    /// compose sheet before anything happens, so the card may shorten them.
+    nonisolated static func detailLineLimit(_ kind: PAAction.Kind) -> Int? {
+        switch kind {
+        case .openURL, .openPR, .createEvent, .createReminder, .call, .reply: nil
+        case .copy, .composeMessage: 4
+        }
+    }
+
     let action: PAAction
     let emphasised: Bool
     let showsDetail: Bool
@@ -60,7 +69,7 @@ struct ActionCard: View {
                         .font(.footnote)
                         .multilineTextAlignment(.leading)
                         .opacity(0.85)
-                        .lineLimit(3)
+                        .lineLimit(Self.detailLineLimit(action.kind))
                 }
             }
             .padding(16)
@@ -71,8 +80,7 @@ struct ActionCard: View {
                         in: .rect(cornerRadius: 20))
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(action.label)
-        .accessibilityHint(ActionDescription.detail(for: action.kind))
+        .accessibilityLabel("\(action.label). \(ActionDescription.detail(for: action.kind))")
         .accessibilityIdentifier("action-\(action.id)")
     }
 }

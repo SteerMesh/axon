@@ -1,8 +1,9 @@
 import MessageUI
+import SafariServices
 import SwiftUI
 
-/// Confirm sheet for `create_reminder` and `create_event`: nothing is written to EventKit
-/// until the user taps Add.
+/// Confirm sheet for `create_reminder`, `create_event` and `copy`: nothing is written to
+/// EventKit or the clipboard until the user taps Add or Copy.
 struct ConfirmActionSheet: View {
     let action: PAAction
     @Environment(AppModel.self) private var model
@@ -16,7 +17,11 @@ struct ConfirmActionSheet: View {
                 case .createReminder(let title, let due, let notes):
                     Section("Reminder") {
                         LabeledContent("Title", value: title)
-                        if let due { LabeledContent("Due", value: due.formatted(date: .abbreviated, time: .shortened)) }
+                        if let due {
+                            LabeledContent("Due", value: due.formatted(date: .abbreviated, time: .shortened))
+                            LabeledContent("Alert", value: "At the due time")
+                        }
+                        LabeledContent("List", value: "Your default Reminders list")
                         if let notes, !notes.isEmpty { LabeledContent("Notes", value: notes) }
                     }
                 case .createEvent(let title, let start, let end, let location, let notes):
@@ -26,19 +31,26 @@ struct ConfirmActionSheet: View {
                         LabeledContent("Ends", value: end.formatted(date: .abbreviated, time: .shortened))
                         if let location, !location.isEmpty { LabeledContent("Location", value: location) }
                         if let notes, !notes.isEmpty { LabeledContent("Notes", value: notes) }
+                        LabeledContent("Calendar", value: "Your default calendar")
+                    }
+                case .copy(let text):
+                    Section("Text to copy") {
+                        Text(text)
+                            .textSelection(.enabled)
+                            .accessibilityIdentifier("copyText")
                     }
                 default:
                     EmptyView()
                 }
             }
-            .navigationTitle(isEvent ? "Add event?" : "Add reminder?")
+            .navigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancel") { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Add") {
+                    Button(isCopy ? "Copy" : "Add") {
                         saving = true
                         Task {
                             await model.confirm(action)
@@ -53,9 +65,17 @@ struct ConfirmActionSheet: View {
         .presentationDetents([.medium, .large])
     }
 
-    private var isEvent: Bool {
-        if case .createEvent = action.kind { return true }
+    private var isCopy: Bool {
+        if case .copy = action.kind { return true }
         return false
+    }
+
+    private var title: String {
+        switch action.kind {
+        case .createEvent: "Add event?"
+        case .copy: "Copy text?"
+        default: "Add reminder?"
+        }
     }
 }
 
@@ -86,6 +106,19 @@ struct MessageComposeView: UIViewControllerRepresentable {
             Task { @MainActor in dismiss() }
         }
     }
+}
+
+/// In-app Safari, so universal links for github.com and friends stay in this app.
+struct SafariView: UIViewControllerRepresentable {
+    let url: URL
+
+    func makeUIViewController(context: Context) -> SFSafariViewController {
+        let configuration = SFSafariViewController.Configuration()
+        configuration.entersReaderIfAvailable = false
+        return SFSafariViewController(url: url, configuration: configuration)
+    }
+
+    func updateUIViewController(_ controller: SFSafariViewController, context: Context) {}
 }
 
 /// The last few exchanges, for reference only (the main screen is not a chat).

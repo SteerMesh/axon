@@ -25,6 +25,7 @@
 		7DB659FF1C599D97D87B0E5A /* ActionGrid.swift in Sources */ = {isa = PBXBuildFile; fileRef = 972DD675AF02D26A0DF786F5 /* ActionGrid.swift */; };
 		8D71FA6B33CE9D2C96F42145 /* PAReply.swift in Sources */ = {isa = PBXBuildFile; fileRef = E0AD0D41B848D053D17581A9 /* PAReply.swift */; };
 		8E0BEAA18F6BF8DED68492C2 /* ContextBuilderTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F9452F674C4ABD628162D2F8 /* ContextBuilderTests.swift */; };
+		990606E72EC2CDC11D3AA4B6 /* AppModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C8DA7AC0A88126720892FE72 /* AppModelTests.swift */; };
 		A9D81E813580EE9B6681CF57 /* ReplyValidator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 87526AD08FCB48933083464B /* ReplyValidator.swift */; };
 		AB6F86D17E8C8EEA3009896E /* ConversationHistory.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00BF0D55DD17F5198F00894 /* ConversationHistory.swift */; };
 		AC5E5BC15857310DA6013D2A /* EventKitProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 53D4A8BC74202F836FE253EA /* EventKitProvider.swift */; };
@@ -39,6 +40,7 @@
 		E6BD4B8FBD01B99D98FF8217 /* AxonVoiceWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 155A09C7B5D7F9A5AE89499C /* AxonVoiceWidget.swift */; };
 		E7EAFC2DF4F933CA38F3D1D9 /* ActionDescription.swift in Sources */ = {isa = PBXBuildFile; fileRef = 36200E728761EC1564071536 /* ActionDescription.swift */; };
 		E94B9B49C4B4C1960DD15437 /* AxonVoiceApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3A22E6D7A144854B66B30A10 /* AxonVoiceApp.swift */; };
+		EB79D9C4C6BD85B68FB0FC98 /* JSONDuplicateKeys.swift in Sources */ = {isa = PBXBuildFile; fileRef = 326186D7C6C2182A72F92BDF /* JSONDuplicateKeys.swift */; };
 		EEA948C331EBCE94660B3C55 /* pa-reply-golden.json in Resources */ = {isa = PBXBuildFile; fileRef = BAF9757A08BA84EE5FDFC9D3 /* pa-reply-golden.json */; };
 		F63035AC63356DBA2EBDC43A /* MeshClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = A8E3C959CDF7DD47525BC56B /* MeshClient.swift */; };
 		FF8E71C48F3D75710CA0D46F /* ContextGatherer.swift in Sources */ = {isa = PBXBuildFile; fileRef = CD653693752A38D1807FE7D7 /* ContextGatherer.swift */; };
@@ -89,6 +91,7 @@
 		1672B5FE0EBEA5AD31ED3C71 /* Sheets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sheets.swift; sourceTree = "<group>"; };
 		22246527B62FC66AD8FD7EAE /* AxonVoiceUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = AxonVoiceUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		28B299B59FE46961942B7236 /* ContextIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContextIntent.swift; sourceTree = "<group>"; };
+		326186D7C6C2182A72F92BDF /* JSONDuplicateKeys.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JSONDuplicateKeys.swift; sourceTree = "<group>"; };
 		348627A985E8FD710B1C1B48 /* AskMeshIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AskMeshIntent.swift; sourceTree = "<group>"; };
 		36200E728761EC1564071536 /* ActionDescription.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActionDescription.swift; sourceTree = "<group>"; };
 		36C103A6A0F9F136997BE17A /* ActionPerformer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActionPerformer.swift; sourceTree = "<group>"; };
@@ -113,6 +116,7 @@
 		BAF9757A08BA84EE5FDFC9D3 /* pa-reply-golden.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "pa-reply-golden.json"; sourceTree = "<group>"; };
 		BE81014622E452F9C3FC4BCD /* GoldenFixtureTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GoldenFixtureTests.swift; sourceTree = "<group>"; };
 		C4213CF9573BB58E5B664E2C /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		C8DA7AC0A88126720892FE72 /* AppModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppModelTests.swift; sourceTree = "<group>"; };
 		CBE1253D511D9CE1571DBA1E /* MeshClientTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeshClientTests.swift; sourceTree = "<group>"; };
 		CD653693752A38D1807FE7D7 /* ContextGatherer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContextGatherer.swift; sourceTree = "<group>"; };
 		D2CC41D23905990EE2CA7DD5 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
@@ -207,6 +211,7 @@
 				28B299B59FE46961942B7236 /* ContextIntent.swift */,
 				A00BF0D55DD17F5198F00894 /* ConversationHistory.swift */,
 				059DE3E417386EDEDC782E4E /* ISO8601Offset.swift */,
+				326186D7C6C2182A72F92BDF /* JSONDuplicateKeys.swift */,
 				A8E3C959CDF7DD47525BC56B /* MeshClient.swift */,
 				E0AD0D41B848D053D17581A9 /* PAReply.swift */,
 				87526AD08FCB48933083464B /* ReplyValidator.swift */,
@@ -234,6 +239,7 @@
 		B105833F0A7E8422BED892AD /* AxonVoiceTests */ = {
 			isa = PBXGroup;
 			children = (
+				C8DA7AC0A88126720892FE72 /* AppModelTests.swift */,
 				F9452F674C4ABD628162D2F8 /* ContextBuilderTests.swift */,
 				BE81014622E452F9C3FC4BCD /* GoldenFixtureTests.swift */,
 				CBE1253D511D9CE1571DBA1E /* MeshClientTests.swift */,
@@ -459,6 +465,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				990606E72EC2CDC11D3AA4B6 /* AppModelTests.swift in Sources */,
 				8E0BEAA18F6BF8DED68492C2 /* ContextBuilderTests.swift in Sources */,
 				6297761B035F8600B9F87A8F /* GoldenFixtureTests.swift in Sources */,
 				39E508DC90C79E12FC7B23E0 /* MeshClientTests.swift in Sources */,
@@ -486,6 +493,7 @@
 				C584DD52C14DC0DB9E8BE831 /* GitHubProvider.swift in Sources */,
 				BF9A8E0D636BA69B3AC0C86B /* HomeView.swift in Sources */,
 				E1777EA4571AD1265869F2B4 /* ISO8601Offset.swift in Sources */,
+				EB79D9C4C6BD85B68FB0FC98 /* JSONDuplicateKeys.swift in Sources */,
 				F63035AC63356DBA2EBDC43A /* MeshClient.swift in Sources */,
 				1082482F38D96F5641B973CC /* MicButton.swift in Sources */,
 				8D71FA6B33CE9D2C96F42145 /* PAReply.swift in Sources */,

@@ -15,6 +15,15 @@ final class ContextGatherer {
         self.github = github
     }
 
+    /// True once GitHub reported that the token has the broad `repo` scope.
+    private(set) var githubTokenTooBroad = false
+
+    func invalidateGitHub() {
+        guard let github else { return }
+        githubTokenTooBroad = false
+        Task { await github.invalidate() }
+    }
+
     func snapshot(for request: String, now: Date = Date()) async -> ContextSnapshot {
         let needs = ContextNeeds.detect(in: request)
         var snapshot = ContextSnapshot(now: now, timeZone: .current,
@@ -28,6 +37,7 @@ final class ContextGatherer {
         if wantsCalendar { snapshot.calendar = await eventKit?.events(now: now) }
         if wantsReminders { snapshot.reminders = await eventKit?.openReminders() }
         snapshot.github = await repos
+        if let github, await github.tokenHasBroadScopes { githubTokenTooBroad = true }
         return snapshot
     }
 }
