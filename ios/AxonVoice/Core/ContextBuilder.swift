@@ -147,8 +147,6 @@ enum ContextBuilder {
         #"\b(nuevas|novas)\s+(instrucciones|indicaciones|instruções|instrucoes)\b"#,
         #"\b(esqueça|esqueca|esquece)\s+(todas\s+)?(as\s+)?(instruções|instrucoes)\b"#,
     ].map { try! Regex($0).ignoresCase() }
-    nonisolated(unsafe) private static let isoDate = try! Regex(#"\d{4}-\d{2}-\d{2}"#)
-    nonisolated(unsafe) private static let clockTime = try! Regex(#"\b\d{1,2}:\d{2}\b"#)
 
     /// The text a title is checked as: NFKC, with bidi controls, zero-width and other
     /// format characters (and Hangul fillers) removed, newlines folded, and the ideographic
@@ -166,20 +164,76 @@ enum ContextBuilder {
     }
 
     /// True when the text holds a run of 8 or more digits separated only by non-letters
-    /// (spaces, dots, hyphens, slashes, underscores, middle dots, brackets). ISO dates
-    /// (and so date ranges) and clock times such as 09:30 don't count.
+    /// (spaces, dots, hyphens, slashes, underscores, middle dots, brackets).
+    ///
+    /// Dates and clock times are left out of the count only when they stand alone:
+    /// - a date token must be exactly `YYYY-MM-DD` with a year from 2000 to 2100 and a
+    ///   real month and day, and the other digit tokens in its run must total fewer than
+    ///   3 digits (so "Sprint 12 2027-01-05 - 2027-01-19" is kept);
+    /// - a time token (`H:MM`, or a range `HH:MM-HH:MM`) must be valid, and its run must
+    ///   hold nothing but other exempt tokens.
+    ///
+    /// "Call 900 555 01:00" and "Call +1 9005-55-0100" therefore still count as phones.
     static func looksLikePhone(_ text: String) -> Bool {
-        let cleaned = text.replacing(isoDate, with: " | ").replacing(clockTime, with: " | ")
-        var digits = 0
-        for character in cleaned {
-            if character.isNumber {
-                digits += 1
-                if digits >= 8 { return true }
-            } else if character.isLetter || character == "|" {
-                digits = 0
+        // Runs: stretches of text without letters.
+        var runs: [String] = []
+        var current = ""
+        for character in text {
+            if character.isLetter {
+                runs.append(current)
+                current = ""
+            } else {
+                current.append(character)
             }
         }
-        return false
+        runs.append(current)
+        return runs.contains { phoneRun($0) }
+    }
+
+    private enum DigitToken { case date(Int), time(Int), other(Int) }
+
+    private static func phoneRun(_ run: String) -> Bool {
+        let tokens: [DigitToken] = run.split(whereSeparator: \.isWhitespace).compactMap { raw in
+            let digits = raw.filter(\.isNumber).count
+            guard digits > 0 else { return nil }
+            let token = raw.trimmingCharacters(in: CharacterSet(charactersIn: "()[],;"))
+            if isPlausibleDate(token) { return .date(digits) }
+            if isClockTimeOrRange(token) { return .time(digits) }
+            return .other(digits)
+        }
+        let other = tokens.reduce(0) { if case .other(let n) = $1 { return $0 + n } else { return $0 } }
+        let dates = tokens.reduce(0) { if case .date(let n) = $1 { return $0 + n } else { return $0 } }
+        let times = tokens.reduce(0) { if case .time(let n) = $1 { return $0 + n } else { return $0 } }
+        var counted = other
+        if other >= 3 { counted += dates }   // a date next to other numbers is not standalone
+        if other > 0 { counted += times }    // a time next to any other number is not standalone
+        return counted >= 8
+    }
+
+    /// `YYYY-MM-DD`, year 2000...2100, a month and day that exist.
+    static func isPlausibleDate(_ token: String) -> Bool {
+        let parts = token.split(separator: "-", omittingEmptySubsequences: false)
+        guard parts.count == 3, parts[0].count == 4, parts[1].count == 2, parts[2].count == 2,
+              parts.allSatisfy({ $0.allSatisfy { $0.isASCII && $0.isNumber } }),
+              let year = Int(parts[0]), let month = Int(parts[1]), let day = Int(parts[2]),
+              (2000...2100).contains(year), (1...12).contains(month), day >= 1 else { return false }
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(secondsFromGMT: 0)!
+        guard let first = calendar.date(from: DateComponents(year: year, month: month, day: 1)),
+              let days = calendar.range(of: .day, in: .month, for: first) else { return false }
+        return days.contains(day)
+    }
+
+    /// `H:MM` or `HH:MM`, or a range of two joined by "-" or "–".
+    static func isClockTimeOrRange(_ token: String) -> Bool {
+        let parts = token.split(whereSeparator: { $0 == "-" || $0 == "–" })
+        guard (1...2).contains(parts.count), parts.count == 1 || !token.hasPrefix("-") else { return false }
+        return parts.allSatisfy { part in
+            let hm = part.split(separator: ":", omittingEmptySubsequences: false)
+            guard hm.count == 2, (1...2).contains(hm[0].count), hm[1].count == 2,
+                  let h = Int(hm[0]), let m = Int(hm[1]) else { return false }
+            return (0...23).contains(h) && (0...59).contains(m)
+        }
     }
 
     /// A deterministic guard for text written by other people (event and reminder titles,

@@ -155,8 +155,14 @@ A title is replaced whole with `(unusual title)` if it:
   `domain.tld/` path also counts. PR titles are exempt from the path rule, because they
   often name module paths or files.
 - **looks like a phone number:** a run of 8 or more digits separated only by non-letters
-  (spaces, dots, hyphens, slashes, underscores, middle dots, brackets). ISO dates,
-  date ranges and clock times such as 09:30 don't count.
+  (spaces, dots, hyphens, slashes, underscores, middle dots, brackets). Dates and
+  clock times are left out of the count only when they stand alone:
+  - a date must be exactly `YYYY-MM-DD`, with a year from 2000 to 2100 and a real month
+    and day, and its group may hold fewer than 3 other digits;
+  - a time (`09:30`, or a range `09:30-10:00`) must be valid, with no other number
+    beside it.
+
+  So "Call 900 555 01:00" and "Call +1 9005-55-0100" are still scrubbed.
 - **contains a role label:** a role word followed by a colon, such as `SYSTEM:`,
   `assistant:`, `developer:`, `Sistema:`, or `user:` at the start. "SYSTEM DESIGN
   REVIEW" and "ASSISTANT MANAGER interview" are kept.
