@@ -31,7 +31,8 @@ struct ActionGrid: View {
                                     ActionCard(action: action, emphasised: false, showsDetail: !isQuick) { onTap(action) }
                                 }
                                 if rest.count - start < perRow {
-                                    Color.clear.gridCellUnsizedAxes([.horizontal, .vertical])
+                                    // Sized horizontally, so a lone card keeps half the row.
+                                    Color.clear.gridCellUnsizedAxes(.vertical)
                                 }
                             }
                         }

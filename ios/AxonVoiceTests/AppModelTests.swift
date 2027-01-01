@@ -212,7 +212,6 @@ struct AppModelTests {
 
         h.speaker.finish()
         await eventually { h.model.phase == .idle }
-        #expect(h.model.phase == .idle)
         #expect(h.audio.deactivations == 1)
         #expect(h.model.reply?.say == "You're free after three.")
     }
