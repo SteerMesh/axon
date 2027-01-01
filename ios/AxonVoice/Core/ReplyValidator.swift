@@ -50,8 +50,11 @@ enum ReplyValidator {
     /// The reply must be exactly one fenced block with the info string `pa-reply`
     /// and nothing outside it (surrounding whitespace is tolerated).
     static func extractFence(_ raw: String) throws(Failure) -> String {
-        let text = raw.replacingOccurrences(of: "\r\n", with: "\n")
-            .trimmingCharacters(in: .whitespacesAndNewlines)
+        // U+FEFF is not trimmed: a leading BOM makes the reply invalid.
+        var trimSet = CharacterSet.whitespacesAndNewlines
+        trimSet.remove(Unicode.Scalar(0xFEFF)!)
+        let text = raw.replacingOccurrences(of: "\r\n", with: "\n").trimmingCharacters(in: trimSet)
+        guard !text.hasPrefix("\u{FEFF}") else { throw .notAFencedBlock }
         let opener = "```pa-reply\n"
         guard text.hasPrefix(opener), text.hasSuffix("\n```") else { throw .notAFencedBlock }
         let body = text.dropFirst(opener.count).dropLast(4)
@@ -245,7 +248,7 @@ enum ReplyValidator {
         // Numbers written with a fraction or exponent (1.0, 1e2) come back as doubles: reject.
         let type = String(cString: number.objCType)
         if type == "d" || type == "f" { return nil }
-        guard let int = Int(exactly: number.int64Value), number.int64Value < Int64(Int32.max) else { return nil }
+        guard let int = Int(exactly: number.int64Value), number.int64Value <= Int64(Int32.max) else { return nil }
         return int
     }
 }

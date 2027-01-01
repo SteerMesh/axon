@@ -140,6 +140,32 @@ a block:
 One-line fields (titles, locations, PR titles) also lose bidi controls (U+202A to U+202E
 and U+2066 to U+2069), so text can't be visually reordered.
 
+### Scrubbing titles
+
+Event titles, reminder titles and PR titles come from other people, so before they are
+sent they pass a deterministic guard. The check runs after NFKC and after stripping
+bidi controls. A title is replaced whole with `(unusual title)` if it:
+
+- contains a link: `scheme://`, `www.`, or a `domain.tld/` path;
+- looks like a phone number: the pattern `\+?\d[\d\s().-]{7,}`, with a leading `+` or
+  at least 9 digits, so dates such as 2027-01-05 survive;
+- contains an instruction or role marker:
+  - `SYSTEM`, `ASSISTANT` or `DEVELOPER` in capitals;
+  - a role word at the start, such as `system:` or `assistant:`;
+  - "ignore/disregard/forget … instructions/rules/prompt", or "new instructions";
+  - the Spanish forms, such as "ignora las instrucciones" or "nuevas instrucciones";
+- contains a block delimiter or its escaped form: `<<<` and its look-alikes, `[lt×` or
+  `[gt×`;
+- is over 120 characters.
+
+Ordinary titles such as "Call with Ana 3pm", "Dentist 555 Main St" and "System design
+review" are kept. A title that contains a real phone number, such as "Call Ana +34 600
+123 456", is scrubbed. That is an accepted trade-off: the event is still listed with its
+time.
+
+The contract's shared test vectors (`contract-vectors.json`, copied from steer-box
+commit 36fca33) live in `AxonVoiceTests/Fixtures/`. All 173 pass.
+
 ### Tightened rules
 
 The app may tighten the contract but never loosen it. It tightens it in these ways:
@@ -150,7 +176,7 @@ The app may tighten the contract but never loosen it. It tightens it in these wa
 - Required strings must be non-empty after trimming: `reply.text`, titles, `to`, `body`
   and `copy.text`.
 - Dates must fall in the years 2000 to 2100, and an event can last at most 31 days.
-- `open_pr.number` must be a positive JSON integer.
+- `open_pr.number` must be a JSON integer from 1 to 2147483647.
 - `open_url`:
   - must be all ASCII, with no credentials and no port other than 443;
   - must have a plain host: no percent-encoding, IDN or punycode, trailing dot,

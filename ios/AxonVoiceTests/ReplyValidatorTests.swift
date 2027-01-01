@@ -265,6 +265,7 @@ struct ReplyValidatorTests {
         invalid(reply(actions: [#"{"id": "a", "kind": "reply", "label": "x", "params": {"text": "x",}}"#]))
         invalid(fence("\u{FEFF}{\"say\": \"hi\"}"))
         invalid("\u{FEFF}" + fence(#"{"say": "hi"}"#))
+        invalid("\n \u{FEFF}" + fence(#"{"say": "hi"}"#))
         // Commas and BOMs inside strings are just text.
         #expect((try? ReplyValidator.validate(fence(#"{"say": "a,} b,]"}"#)))?.say == "a,} b,]")
         #expect((try? ReplyValidator.validate(fence("{\"say\": \"x\u{FEFF}y\"}")))?.say == "x\u{FEFF}y")
@@ -334,6 +335,13 @@ struct ReplyValidatorTests {
         #"{"repo": "SteerMesh/mesh", "number": 1, "title": "x"}"#,
     ])
     func badOpenPR(params: String) { invalid(reply(actions: [action("open_pr", params)])) }
+
+    @Test func openPRNumberUpperBound() throws {
+        #expect(throws: Never.self) {
+            try ReplyValidator.validate(reply(actions: [action("open_pr", #"{"repo": "SteerMesh/mesh", "number": 2147483647}"#)]))
+        }
+        invalid(reply(actions: [action("open_pr", #"{"repo": "SteerMesh/mesh", "number": 2147483648}"#)]))
+    }
 
     @Test func copyKind() throws {
         #expect(try ReplyValidator.validate(reply(actions: [action("copy", #"{"text": "abc"}"#)])).actions[0].kind == .copy(text: "abc"))

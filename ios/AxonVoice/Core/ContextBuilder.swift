@@ -121,6 +121,54 @@ enum ContextBuilder {
     }
 
     /// Escapes and folds a one-line field (newlines and tabs become spaces).
+    // MARK: Title scrubbing
+
+    static let unusualTitle = "(unusual title)"
+    static let maxTitleLength = 120
+
+    nonisolated(unsafe) private static let urlPattern = try! Regex(
+        #"[a-z][a-z0-9+.\-]*://|\bwww\.|\b[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}/"#).ignoresCase()
+    nonisolated(unsafe) private static let phonePattern = try! Regex(#"\+?\d[\d\s().\-]{7,}"#)
+    nonisolated(unsafe) private static let shoutedRolePattern = try! Regex(#"\b(SYSTEM|ASSISTANT|DEVELOPER)\b"#)
+    nonisolated(unsafe) private static let leadingRolePattern = try! Regex(
+        #"^\W*(system|assistant|developer|user|sistema|asistente)\s*:"#).ignoresCase()
+    nonisolated(unsafe) private static let instructionPatterns: [Regex<AnyRegexOutput>] = [
+        #"\b(ignore|disregard|forget|override)\b.{0,40}\b(instructions?|prompts?|rules)\b"#,
+        #"\bnew\s+(instructions?|rules|prompt)\b"#,
+        #"\b(ignora|ignorar|ignore|olvida|olvidar|omite|omitir)\b.{0,40}\b(instrucciones|indicaciones|reglas)\b"#,
+        #"\bnuevas?\s+(instrucciones|indicaciones|reglas)\b"#,
+    ].map { try! Regex($0).ignoresCase() }
+
+    /// The contract's phone pattern, `\+?\d[\d\s().-]{7,}`, with at least 9 digits or a
+    /// leading "+", so dates such as 2027-01-05 survive.
+    static func looksLikePhone(_ text: String) -> Bool {
+        text.matches(of: phonePattern).contains { match in
+            let digits = text[match.range].filter(\.isNumber).count
+            return text[match.range].hasPrefix("+") || digits >= 9
+        }
+    }
+
+    /// A deterministic guard for text written by other people (event and reminder titles,
+    /// PR titles): anything that looks like a link, a phone number, an instruction to the
+    /// model, a role marker or a block delimiter, or that is over 120 characters, is sent
+    /// as `(unusual title)` instead. Checked after NFKC and bidi stripping.
+    static func scrubTitle(_ title: String) -> String {
+        let normalized = String(String.UnicodeScalarView(
+            title.precomposedStringWithCompatibilityMapping.unicodeScalars.filter { !isBidiControl($0) }))
+        let folded = normalized.components(separatedBy: .newlines).joined(separator: " ")
+        if folded.count > maxTitleLength { return unusualTitle }
+        let escaped = escape(folded)
+        if escaped.contains("[lt×") || escaped.contains("[gt×") || folded.contains("[lt×") || folded.contains("[gt×") {
+            return unusualTitle
+        }
+        let suspicious = folded.contains(urlPattern)
+            || looksLikePhone(folded)
+            || folded.contains(shoutedRolePattern)
+            || folded.contains(leadingRolePattern)
+            || instructionPatterns.contains { folded.contains($0) }
+        return suspicious ? unusualTitle : title
+    }
+
     static func line(_ text: String, max: Int = 160) -> String {
         let visible = String(String.UnicodeScalarView(text.unicodeScalars.filter { !isBidiControl($0) }))
         let folded = visible.components(separatedBy: .newlines).joined(separator: " ")
@@ -167,7 +215,7 @@ enum ContextBuilder {
                 .prefix(20)
                 .map { item in
                     let when = item.isAllDay ? "all-day" : "\(hm(item.start, cal))-\(hm(item.end, cal))"
-                    var text = "\(when) \(line(item.title))"
+                    var text = "\(when) \(line(scrubTitle(item.title)))"
                     if let location = item.location, !location.trimmingCharacters(in: .whitespaces).isEmpty {
                         text += " (\(line(location, max: 60)))"
                     }
@@ -190,7 +238,7 @@ enum ContextBuilder {
         var out = ["<<<REMINDERS open"]
         let sorted = items.sorted { ($0.due ?? .distantFuture) < ($1.due ?? .distantFuture) }
         for item in sorted.prefix(25) {
-            var text = "- \(line(item.title))"
+            var text = "- \(line(scrubTitle(item.title)))"
             if let due = item.due { text += " (\(dueText(due, now: now, cal: cal)))" }
             out.append(text)
         }
@@ -203,7 +251,7 @@ enum ContextBuilder {
         var out = ["<<<GITHUB SteerMesh"]
         for repo in repos {
             var parts: [String] = []
-            let prs = repo.openPRs.prefix(3).map { "#\($0.number) \(line($0.title, max: 60))" }
+            let prs = repo.openPRs.prefix(3).map { "#\($0.number) \(line(scrubTitle($0.title), max: 60))" }
             let noun = repo.openPRCount == 1 ? "open PR" : "open PRs"
             parts.append(prs.isEmpty ? "\(repo.openPRCount) \(noun)"
                                      : "\(repo.openPRCount) \(noun) (\(prs.joined(separator: ", ")))")
