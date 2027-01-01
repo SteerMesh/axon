@@ -124,6 +124,29 @@ final class RecordingAudio: AudioSessionControlling {
     func deactivate() { deactivations += 1 }
 }
 
+/// Cancels the model from a main-actor task queued as its phase becomes `.speaking`.
+/// `onChange` fires just before the change, so that task runs before the speak task
+/// that `speak` creates right after setting the phase.
+@MainActor
+final class CancelOnSpeaking {
+    let model: AppModel
+    private(set) var fired = false
+    init(_ model: AppModel) { self.model = model }
+
+    func arm() {
+        withObservationTracking { _ = model.phase } onChange: {
+            Task { @MainActor in
+                if self.model.phase == .speaking {
+                    self.model.cancelAll()
+                    self.fired = true
+                } else {
+                    self.arm()
+                }
+            }
+        }
+    }
+}
+
 @MainActor
 struct Harness {
     let model: AppModel
@@ -148,13 +171,17 @@ struct Harness {
     }
 }
 
-/// Polls until `condition` holds (or 2 seconds pass), letting tasks run.
+/// Polls until `condition` holds, letting tasks run; records a failure after 2 seconds.
 @MainActor
-func eventually(_ condition: @MainActor () -> Bool) async {
+func eventually(
+    _ condition: @MainActor () -> Bool,
+    sourceLocation: SourceLocation = #_sourceLocation
+) async {
     for _ in 0..<200 {
         if condition() { return }
         try? await Task.sleep(for: .milliseconds(10))
     }
+    if !condition() { Issue.record("condition not met within 2s", sourceLocation: sourceLocation) }
 }
 
 /// Lets pending tasks run for a moment.
@@ -323,7 +350,7 @@ struct AppModelTests {
     @Test func cancelDuringSpeakingStopsAndReleasesAudio() async {
         let h = Harness()
         h.model.send("hi")
-        await eventually { h.model.phase == .speaking }
+        await eventually { h.model.phase == .speaking && h.speaker.spoken.count == 1 }
         h.model.cancelAll()
         #expect(h.model.phase == .idle)
         #expect(h.speaker.stopCount >= 1)
@@ -337,7 +364,7 @@ struct AppModelTests {
     @Test func tappingWhileSpeakingInterruptsAndListens() async {
         let h = Harness()
         h.model.send("hi")
-        await eventually { h.model.phase == .speaking }
+        await eventually { h.model.phase == .speaking && h.speaker.spoken.count == 1 }
         let before = h.audio.deactivations
         h.model.micDown()
         #expect(h.model.phase == .listening)
@@ -360,6 +387,21 @@ struct AppModelTests {
         #expect(h.model.historyCount == 4)
     }
 
+    /// A cancel that lands after `.speaking` is set but before the speak task first runs
+    /// must not start the utterance.
+    @Test func cancelBeforeTheSpeakTaskRunsSpeaksNothing() async {
+        let h = Harness()
+        let trap = CancelOnSpeaking(h.model)
+        trap.arm()
+        h.model.send("hi")
+        await eventually { trap.fired }
+        await settle()
+        #expect(h.client.calls == 1)
+        #expect(h.speaker.spoken.isEmpty)
+        #expect(h.model.phase == .idle)
+        #expect(h.audio.deactivations == 1)
+    }
+
     @Test func invalidReplySpeaksTheFallbackAndKeepsNoHistory() async {
         let h = Harness(client: FakeClient(reply: "Done! I added it."))
         h.model.send("add milk")
@@ -372,7 +414,7 @@ struct AppModelTests {
     @Test func networkFailureShowsUnreachableAndARetryCard() async {
         let h = Harness(client: FakeClient(failure: .offline))
         h.model.send("status")
-        await eventually { h.model.phase == .speaking }
+        await eventually { h.model.phase == .speaking && h.speaker.spoken.count == 1 }
         #expect(h.model.notice == .unreachable)
         #expect(h.model.reply?.actions.map(\.id) == ["retry"])
         h.speaker.finish()

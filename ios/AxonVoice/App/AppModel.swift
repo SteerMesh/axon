@@ -380,7 +380,9 @@ final class AppModel {
         }
         phase = .speaking
         speakTask = Task { [weak self] in
-            guard let self else { return }
+            // A cancel or a new flow between `phase = .speaking` and this task's first
+            // run must not start the utterance.
+            guard let self, flow == id, !Task.isCancelled else { return }
             await speaker.speak(text, preferredLanguage: settings.speechLocale.identifier(.bcp47))
             guard flow == id else { return }
             phase = .idle
