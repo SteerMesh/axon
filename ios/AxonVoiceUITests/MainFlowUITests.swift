@@ -84,6 +84,37 @@ final class MainFlowUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["say"].waitForExistence(timeout: 10))
     }
 
+    /// Cards after the first share two equal columns, also when one sits alone in a row.
+    @MainActor
+    func testCardsAfterTheFirstTakeHalfTheRow() {
+        app.launchArguments.append("-mock-two-actions")
+        app.launch()
+        let quick = app.buttons["action-quick-plan"]
+        XCTAssertTrue(quick.waitForExistence(timeout: 5))
+        // Idle: three quick cards after the first, so the last one is alone on its row.
+        let first = app.buttons["action-quick-next"]
+        assertHalfWidth(app.buttons["action-quick-reminders"], of: first)
+        assertHalfWidth(app.buttons["action-quick-mesh"], of: first, column: 2)
+        assertHalfWidth(app.buttons["action-quick-plan"], of: first)
+        screenshot("8-idle-grid")
+
+        quick.tap()
+        let lone = app.buttons["action-more"]
+        XCTAssertTrue(lone.waitForExistence(timeout: 10))
+        assertHalfWidth(lone, of: app.buttons["action-remind-invoice"])
+        screenshot("9-two-actions")
+    }
+
+    @MainActor private func assertHalfWidth(_ card: XCUIElement, of fullWidth: XCUIElement, column: Int = 1,
+                                            file: StaticString = #filePath, line: UInt = #line) {
+        XCTAssertTrue(card.exists, file: file, line: line)
+        let expected = (fullWidth.frame.width - 12) / 2   // 12pt column spacing
+        XCTAssertEqual(card.frame.width, expected, accuracy: 2,
+                       "card \(card.identifier) should take half the row", file: file, line: line)
+        let left = column == 1 ? fullWidth.frame.minX : fullWidth.frame.maxX - expected
+        XCTAssertEqual(card.frame.minX, left, accuracy: 2, file: file, line: line)
+    }
+
     @MainActor
     func testUnreachableHostShowsOfflineState() {
         app.launchArguments.append("-mock-unreachable")

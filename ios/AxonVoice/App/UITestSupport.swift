@@ -15,7 +15,8 @@ enum UITestSupport {
         settings.useGitHub = false
         settings.baseURL = "https://mesh.example.test:8444"
 
-        MockMeshProtocol.mode = arguments.contains("-mock-unreachable") ? .unreachable : .reply
+        MockMeshProtocol.mode = arguments.contains("-mock-unreachable") ? .unreachable
+            : arguments.contains("-mock-two-actions") ? .twoActions : .reply
         let configuration = URLSessionConfiguration.ephemeral
         configuration.protocolClasses = [MockMeshProtocol.self]
         let session = URLSession(configuration: configuration)
@@ -72,12 +73,19 @@ final class SilentSpeaker: SpeechSpeaking {
 
 /// The mock Mesh host.
 final class MockMeshProtocol: URLProtocol, @unchecked Sendable {
-    enum Mode: Sendable { case reply, unreachable }
+    enum Mode: Sendable { case reply, twoActions, unreachable }
     nonisolated(unsafe) static var mode: Mode = .reply
 
     static let replyBody = #"""
     ```pa-reply
     {"say": "You have the DRIFT review at three, and two pull requests are waiting on mesh.", "show": "15:00–16:00 DRIFT review (Zoom)\nmesh: #201 feat x, #202 fix y · CI green\nDue today 17:00: Send invoice to client", "actions": [{"id": "remind-invoice", "kind": "create_reminder", "label": "Remind me at 4:30", "params": {"title": "Send invoice to client", "due": "2027-01-01T16:30:00-05:00"}}, {"id": "open-201", "kind": "open_pr", "label": "Open PR #201", "params": {"repo": "SteerMesh/mesh", "number": 201}}, {"id": "draft-ana", "kind": "compose_message", "label": "Tell Ana I'm late", "params": {"to": "Ana", "body": "Running 10 minutes late to the DRIFT review."}}, {"id": "more", "kind": "reply", "label": "What about tomorrow?", "params": {"text": "What about tomorrow?"}}]}
+    ```
+    """#
+
+    /// A reply with two actions, so one card sits alone in the grid's only row.
+    static let twoActionsBody = #"""
+    ```pa-reply
+    {"say": "You're free after three.", "actions": [{"id": "remind-invoice", "kind": "create_reminder", "label": "Remind me at 4:30", "params": {"title": "Send invoice to client", "due": "2027-01-01T16:30:00-05:00"}}, {"id": "more", "kind": "reply", "label": "What about tomorrow?", "params": {"text": "What about tomorrow?"}}]}
     ```
     """#
 
@@ -96,7 +104,7 @@ final class MockMeshProtocol: URLProtocol, @unchecked Sendable {
             }
             let status = authorized ? 200 : 401
             let body = try! JSONSerialization.data(withJSONObject: [
-                "reply": Self.replyBody, "model": "mock", "usage": ["input_tokens": 1, "output_tokens": 1],
+                "reply": mode == .twoActions ? Self.twoActionsBody : Self.replyBody, "model": "mock", "usage": ["input_tokens": 1, "output_tokens": 1],
             ])
             let response = HTTPURLResponse(url: url, statusCode: status, httpVersion: "HTTP/1.1",
                                            headerFields: ["Content-Type": "application/json"])!

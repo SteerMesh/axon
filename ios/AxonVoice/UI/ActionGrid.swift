@@ -21,12 +21,20 @@ struct ActionGrid: View {
                 ActionCard(action: first, emphasised: !isQuick, showsDetail: !isQuick) { onTap(first) }
                 let rest = Array(actions.dropFirst())
                 if !rest.isEmpty {
-                    let columns = typeSize.isAccessibilitySize
-                        ? [GridItem(.flexible())]
-                        : [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)]
-                    LazyVGrid(columns: columns, spacing: 12) {
-                        ForEach(rest) { action in
-                            ActionCard(action: action, emphasised: false, showsDetail: !isQuick) { onTap(action) }
+                    // Not lazy: there are at most a few cards, and a lazy grid inside the
+                    // home ScrollView leaves off-screen rows unbuilt (and unreachable).
+                    let perRow = typeSize.isAccessibilitySize ? 1 : 2
+                    Grid(horizontalSpacing: 12, verticalSpacing: 12) {
+                        ForEach(Array(stride(from: 0, to: rest.count, by: perRow)), id: \.self) { start in
+                            GridRow {
+                                ForEach(rest[start..<min(start + perRow, rest.count)]) { action in
+                                    ActionCard(action: action, emphasised: false, showsDetail: !isQuick) { onTap(action) }
+                                }
+                                if rest.count - start < perRow {
+                                    // Sized horizontally, so a lone card keeps half the row.
+                                    Color.clear.gridCellUnsizedAxes(.vertical)
+                                }
+                            }
                         }
                     }
                 }
